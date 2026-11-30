@@ -1,4 +1,4 @@
-function [hb, eb, sc, p, stats_out] =  MS_bar_w_err3(data_a, data_b,data_c, color, data_flag, stats, x_vals)
+function [hb, eb, sc, p, stats_out] =  MS_bar_w_err3(data_a, data_b,data_c, color, data_flag, stats, x_vals, grp_names)
 
 
 if nargin < 4
@@ -6,15 +6,21 @@ if nargin < 4
     stats = 'anova1';
     x_vals = [1 2 3]; % where to put the plot. useful for putting multiple together.
     color = MS_linspecer(3);
+    grp_names = {'Group A', 'Group B', 'Group C'};
 elseif nargin < 5
     data_flag = 1;
     stats = 'anova1';
     x_vals = [1 2 3]; % where to put the plot. useful for putting multiple together.
+    grp_names = {'Group A', 'Group B', 'Group C'};
 elseif nargin < 6
     stats = 'anova1';
     x_vals = [1 2 3];
+    grp_names = {'Group A', 'Group B', 'Group C'};
 elseif nargin < 7
     x_vals = [1 2 3];
+    grp_names = {'Group A', 'Group B', 'Group C'};
+elseif nargin < 8
+    grp_names = {'Group A', 'Group B', 'Group C'};
 end
 
 if data_flag == 1
@@ -233,19 +239,19 @@ if ~isempty(stats)
     % report the posthoc
     if isfield(stats_out, 'm_tbl')
         if stats_out.m_tbl.("P-value")(1) < 0.05
-            fprintf('Group A (%.2f +/- %.2f)  Vs Group B (%.2f +/- %.2f); p =  <strong>%.5f</strong> \n',mean(data_a, 'omitnan'),MS_SEM(data_a),mean(data_b, 'omitnan'),MS_SEM(data_b),  stats_out.m_tbl.("P-value")(1))
+            fprintf('%s (%.2f +/- %.2f)  Vs %s(%.2f +/- %.2f); p =  <strong>%.5f</strong> \n',grp_names{1}, mean(data_a, 'omitnan'),MS_SEM(data_a),grp_names{2}, mean(data_b, 'omitnan'),MS_SEM(data_b),  stats_out.m_tbl.("P-value")(1))
         else
-            fprintf('Group A (%.2f +/- %.2f)  Vs Group B (%.2f +/- %.2f); p =  %.5f \n',mean(data_a, 'omitnan'),MS_SEM(data_a),mean(data_b, 'omitnan'),MS_SEM(data_b),  stats_out.m_tbl.("P-value")(1))
+            fprintf('%s (%.2f +/- %.2f)  Vs %s (%.2f +/- %.2f); p =  %.5f \n',grp_names{1},mean(data_a, 'omitnan'),MS_SEM(data_a),grp_names{2},mean(data_b, 'omitnan'),MS_SEM(data_b),  stats_out.m_tbl.("P-value")(1))
         end
         if stats_out.m_tbl.("P-value")(3) < 0.05
-            fprintf('Group A (%.2f +/- %.2f)  Vs Group C (%.2f +/- %.2f); p =  <strong>%.5f</strong> \n',mean(data_a, 'omitnan'),MS_SEM(data_a),mean(data_c, 'omitnan'),MS_SEM(data_c),  stats_out.m_tbl.("P-value")(2))
+            fprintf('%s (%.2f +/- %.2f)  Vs %s (%.2f +/- %.2f); p =  <strong>%.5f</strong> \n',grp_names{1},mean(data_a, 'omitnan'),MS_SEM(data_a),grp_names{3},mean(data_c, 'omitnan'),MS_SEM(data_c),  stats_out.m_tbl.("P-value")(2))
         else
-            fprintf('Group A (%.2f +/- %.2f)  Vs Group C (%.2f +/- %.2f); p =  %.5f \n',mean(data_a, 'omitnan'),MS_SEM(data_a),mean(data_c, 'omitnan'),MS_SEM(data_c),  stats_out.m_tbl.("P-value")(2))
+            fprintf('%s (%.2f +/- %.2f)  Vs %s (%.2f +/- %.2f); p =  %.5f \n',grp_names{1},mean(data_a, 'omitnan'),MS_SEM(data_a),grp_names{3},mean(data_c, 'omitnan'),MS_SEM(data_c),  stats_out.m_tbl.("P-value")(2))
         end
         if stats_out.m_tbl.("P-value")(3) < 0.05
-            fprintf('Group B (%.2f +/- %.2f)  Vs Group C (%.2f +/- %.2f); p =  <strong>%.5f</strong> \n',mean(data_b, 'omitnan'),MS_SEM(data_b),mean(data_c, 'omitnan'),MS_SEM(data_c),  stats_out.m_tbl.("P-value")(3))
+            fprintf('%s (%.2f +/- %.2f)  Vs %s (%.2f +/- %.2f); p =  <strong>%.5f</strong> \n',grp_names{2},mean(data_b, 'omitnan'),MS_SEM(data_b),grp_names{3},mean(data_c, 'omitnan'),MS_SEM(data_c),  stats_out.m_tbl.("P-value")(3))
         else
-            fprintf('Group B (%.2f +/- %.2f)  Vs Group C (%.2f +/- %.2f); p =  %.5f \n',mean(data_b, 'omitnan'),MS_SEM(data_b),mean(data_c, 'omitnan'),MS_SEM(data_c), stats_out.m_tbl.("P-value")(3))
+            fprintf('%s(%.2f +/- %.2f)  Vs %s (%.2f +/- %.2f); p =  %.5f \n',grp_names{2},mean(data_b, 'omitnan'),MS_SEM(data_b),grp_names{3},mean(data_c, 'omitnan'),MS_SEM(data_c), stats_out.m_tbl.("P-value")(3))
         end
     end
 
@@ -274,4 +280,6 @@ eb(1).CapSize = eb(1).CapSize*2;
 if ~exist('hb','var')
     hb = sc;
 end
+
+set(gca, 'XTick', x_vals, 'XTickLabel', grp_names)
 
