@@ -116,7 +116,7 @@ for iS = nShuff:-1:1
     
     this_ass = assembly_patterns(shuff_data');
     if ~isempty(this_ass)
-        S_prog = assembly_activity(this_ass,shuff_data', opts);
+        S_prog = assembly_activity(this_ass,shuff_data');
         
         wake_shuff_mat(iS,:) =  S_prog(1,:);
         keep_idx(iS) = 1;
