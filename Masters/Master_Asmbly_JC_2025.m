@@ -138,14 +138,15 @@ A_out = A_out(1:11);
 % %     save(['C:\Users\ecarm\Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\A_out_' method '.mat'], 'A_out')
 % % end
 % % if ~isempty(P_out)
-% save([main_dir  strrep('Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\B_out_', '\', filesep) method '.mat'], 'B_out')
+%save([main_dir  strrep('Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\J_out_', '\', filesep) method '.mat'], 'J_out')
 % % end
 
 %% %%%%%%%%%%%%%%%  load data that has been processed. %%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 method = 'binary';
 
-load([main_dir  strrep('Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\B_out_', '\', filesep) method '.mat'], 'B_out')
+% load([main_dir  strrep('Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\B_out_', '\', filesep) method '.mat'], 'B_out')
+load([main_dir  strrep('Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\J_out_', '\', filesep) method '.mat'], 'J_out')
 
 % rename due to progressive structure naming convention above.
 A_out = B_out;
@@ -776,8 +777,9 @@ set(gca, 'ytick', y_t);
 f_pos = [1 6 6.25 3.4];
 set(gcf,'Units','inch','OuterPosition',f_pos);
 exportgraphics(gcf, [fig_dir filesep 'Assembly_participation.pdf'], 'ContentType', 'vector');
-
-
+% make a table
+tbl_p_diff = table(all_p_diff_mem', all_p_diff_n_mem', p_n_idx',p_f_idx', p_a_idx', 'VariableNames',{'Member','NonMember', 'n_idx', 'f_idx', 'a_idx'});
+writetable(tbl_p_diff, [fig_dir filesep 'Assembly_participation_tbl.csv'])
 %% just the anxiety for scaling. 
 figure(10021)
 subplot(2,9,1:2); cla

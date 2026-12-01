@@ -250,9 +250,9 @@ for iB = length(P_temp):-1:1
         [map_out{iB}, place_idx{iB}] = MS_Asmbly_map(P_pos{iB}, place, min_N_place);
         
         Place_map{iB} = map_out{iB};
-        Place_map{iB}(~place_idx{iB}) = [];
-        Place_temp{iB} = P_temp{iB}(:,place_idx{iB});
-        Place_proj{iB} = P_proj{iB}(:,place_idx{iB});
+        % Place_map{iB}(~place_idx{iB}) = [];
+        Place_temp{iB} = P_temp{iB};
+        Place_proj{iB} = P_proj{iB};
         
         fprintf('[%.0f/%.0f = %.0f%%] Assemblies contained at least %0.0f place cells (%.2fs binsize)\n',size(Place_temp{iB},2),size(A_temp{iB},2),  (size(Place_temp{iB},2)/size(A_temp{iB},2))*100, min_N_place, bin_s(iB))
         
@@ -356,7 +356,8 @@ for iB = length(bin_s):-1:1
     out{iB}.Place_temp = Place_temp{iB};
     out{iB}.Place_proj = Place_proj{iB};
     out{iB}.Place_map = Place_map{iB};
-    
+    out{iB}.Place_idx = place_idx{iB}; 
+
     % reactivations
     out{iB}.ReAct = ReAct{iB};
     
