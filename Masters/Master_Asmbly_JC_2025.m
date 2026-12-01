@@ -82,7 +82,7 @@ for ii = 1:length(f_list)
 
     B_out{ii} = Pipeline_Asmbly_top_cells(f_list(ii).name,bin_size, move_thresh, method, [], 256);
 
-    B_out{ii} = Pipeline_Asmbly_append_SWS(f_list(ii).name, B_out{ii});
+    % B_out{ii} = Pipeline_Asmbly_append_SWS(f_list(ii).name, B_out{ii});
 
     B_out{ii} = Pipeline_Asmbly_append_preA(B_out{ii});
     % end
@@ -92,7 +92,7 @@ for ii = 1:length(f_list)
 
     Pipline_Asmbly_plot(B_out{ii}, [fig_dir filesep 'bin_' num2str(bin_size) filesep method filesep 'best']);
 
-    Pipline_Asmbly_plot_SWS(B_out{ii}, [fig_dir filesep 'bin_' num2str(bin_size) filesep method filesep 'best_SWS']);
+    % Pipline_Asmbly_plot_SWS(B_out{ii}, [fig_dir filesep 'bin_' num2str(bin_size) filesep method filesep 'best_SWS']);
 
 
     close all
