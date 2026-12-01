@@ -105,12 +105,12 @@ clear Hypno
 
 end
 
-% split into session types
+%% split into session types
 s_type = unique(all_hypno_sess); 
 
 for ii = length(s_type):-1:1
     this_idx = contains(all_hypno_sess, s_type{ii}); 
-    sub_list{ii,:} = all_hypno_sub{this_idx}
+
     sess_rem_time{ii} = all_hypno_time(this_idx,3)'; 
     sess_rem_ratio{ii} = all_hypno_ratio(this_idx,3)'; 
     sess_sws_time{ii} = all_hypno_time(this_idx,2)'; 
@@ -136,7 +136,13 @@ for ii = length(s_type):-1:1
 
 end
 
+%% long format
 
+tbl_long = table(categorical([all_hypno_sess all_hypno_sess]'), categorical([all_hypno_sub all_hypno_sub]'),categorical([zeros(size(all_hypno_ratio_pre,1),1); ones(size(all_hypno_ratio_pre,1),1)]),...
+    [all_hypno_ratio_pre(:,3); all_hypno_ratio_post(:,3)], [all_hypno_time_pre(:,3);all_hypno_time_post(:,3)],...
+    [all_hypno_ratio_pre(:,2); all_hypno_ratio_post(:,2)], [all_hypno_time_pre(:,2);all_hypno_time_post(:,2)],...
+    [all_hypno_ratio_pre(:,1); all_hypno_ratio_post(:,1)], [all_hypno_time_pre(:,1);all_hypno_time_post(:,1)],...
+    'VariableNames',{'sess', 'sub', 'prepost', 'REM' 'REM_time', 'SWS', 'SWS_time', 'Wake', 'Wake_time'}); 
 
 %%  plots and stats
 if exist([fig_dir filesep 'fig1_hypno_ext_stats.txt'], "file")
