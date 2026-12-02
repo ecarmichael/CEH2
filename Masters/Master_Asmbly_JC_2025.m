@@ -548,6 +548,10 @@ fprintf('<strong>Post/Pre diff participation members(%s): Nov Fam </strong>\n', 
 data1 = all_p_diff_mem(p_n_idx);
 data2 = all_p_diff_mem(p_f_idx);
 
+z1 = (mean(data1, 'omitmissing')-1)./(std(data1, 'omitmissing')/sqrt(length(data1))); p1 = 1- normcdf(z1);
+z2 = (mean(data2, 'omitmissing')-1)./(std(data2, 'omitmissing')/sqrt(length(data2))); p2 = 1- normcdf(z2);
+fprintf('Nov (z = %.2f, p = %.5f) Fam (z = %.2f, p = %.5f)\n', z1, p1, z2, p2)
+
 [h, eb, sc] = MS_bar_w_err(data1, data2, [f_ord(2,:);f_ord(5,:)],1, 'ttest2', 1:2);
 % [h, p, stats] = MS_rain_plot([data1, data2],[zeros(size(data1)), ones(size(data2))], [f_ord(2,:); hex2rgb('#808080')],'ttest2', 1:2, 'wiskers');
 eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
@@ -573,6 +577,10 @@ subplot(2,4,5); cla
 fprintf('<strong>Post/Prediff participation non-members(%s): Nov Fam</strong>\n', part_method)
 data1 = all_p_diff_n_mem(p_n_idx);
 data2 = all_p_diff_n_mem(p_f_idx);
+
+z1 = (mean(data1, 'omitmissing')-1)./(std(data1, 'omitmissing')/sqrt(length(data1))); p1 = normcdf(z1);
+z2 = (mean(data2, 'omitmissing')-1)./(std(data2, 'omitmissing')/sqrt(length(data2))); p2 = normcdf(z2);
+fprintf('Nov (z = %.2f, p = %.5f) Fam (z = %.2f, p = %.5f)\n', z1, p1, z2, p2)
 
 [h, eb, sc] = MS_bar_w_err(data1, data2, [f_ord(2,:);f_ord(5,:)],1, 'ttest2', 1:2);
 % [h, p, stats] = MS_rain_plot([data1, data2],[zeros(size(data1)), ones(size(data2))], [f_ord(2,:); hex2rgb('#808080')],'ttest2', 1:2, 'wiskers');
@@ -605,6 +613,11 @@ data2 = all_p_diff_mem(p_a_idx);
 data3 = all_p_diff_mem(p_af_idx);
 data4 = all_p_diff_mem(p_hats_idx);
 
+z1 = (mean(data1, 'omitmissing')-1)./(std(data1, 'omitmissing')/sqrt(length(data1))); p1 =  2 * normcdf(-abs(z1));
+z2 = (mean(data2, 'omitmissing')-1)./(std(data2, 'omitmissing')/sqrt(length(data2))); p2 =  2 * normcdf(-abs(z2));
+z3 = (mean(data3, 'omitmissing')-1)./(std(data3, 'omitmissing')/sqrt(length(data3))); p3 =  2 * normcdf(-abs(z3));
+z4 = (mean(data4, 'omitmissing')-1)./(std(data4, 'omitmissing')/sqrt(length(data4))); p4 =  2 * normcdf(-abs(z4));
+fprintf('Fam (z = %.2f, p = %.5f) Anx (z = %.2f, p = %.5f) Anx Fam (z = %.2f, p = %.5f) Switch (z = %.2f, p = %.5f)\n', z1, p1, z2, p2, z3, p3, z4, p4)
 
 [h, eb, sc] = MS_bar_w_err4(data1, data2, data3,data4, [f_ord(5,:);f_ord(1,:); .8 .8 .8; .8 .2 .8],1, 'anova1', 1:4,{'Fam' 'Anx', 'Fam Anx', 'Anx Switch'});
 eb.LineWidth = 1; eb.CapSize = 6;
@@ -630,6 +643,11 @@ data2 = all_p_diff_n_mem(p_a_idx);
 data3 = all_p_diff_n_mem(p_af_idx);
 data4 = all_p_diff_n_mem(p_hats_idx);
 
+z1 = (mean(data1, 'omitmissing')-1)./(std(data1, 'omitmissing')/sqrt(length(data1))); p1 =  2 * normcdf(-abs(z1));
+z2 = (mean(data2, 'omitmissing')-1)./(std(data2, 'omitmissing')/sqrt(length(data2))); p2 =  2 * normcdf(-abs(z2));
+z3 = (mean(data3, 'omitmissing')-1)./(std(data3, 'omitmissing')/sqrt(length(data3))); p3 =  2 * normcdf(-abs(z3));
+z4 = (mean(data4, 'omitmissing')-1)./(std(data4, 'omitmissing')/sqrt(length(data4))); p4 =  2 * normcdf(-abs(z4));
+fprintf('Fam (z = %.2f, p = %.5f) Anx (z = %.2f, p = %.5f) Anx Fam (z = %.2f, p = %.5f) Switch (z = %.2f, p = %.5f)\n', z1, p1, z2, p2, z3, p3, z4, p4)
 
 [h, eb, sc] = MS_bar_w_err4(data1, data2, data3,data4, [f_ord(5,:);f_ord(1,:); .8 .8 .8; .8 .2 .8],1, 'anova1', 1:4,{'Fam' 'Anx', 'Fam Anx', 'Anx Switch'});
 eb.LineWidth = 1; eb.CapSize = 6;
@@ -648,75 +666,10 @@ ylim(y_lim)
 y_t = get(gca, 'ytick');
 
 
-%
-%
-% % for non memeber cells
-% subplot(2,4,6)
-% fprintf('<strong>PRE WAKE diff participation non-members: Nov Fam Anx</strong>\n')
-% data1 = all_p_wake_diff_n_mem(p_n_idx);
-% data2 = all_p_wake_diff_n_mem(p_f_idx);
-% data3 = all_p_wake_diff_n_mem(p_a_idx);
-%
-% [h, eb, sc] = MS_bar_w_err3(data1, data2, data3, [f_ord(2,:);f_ord(5,:); f_ord(1,:)],1, 'anova1', 1:3);
-% % [h, p, stats] = MS_rain_plot([data1, data2, data3],[zeros(size(data1)), ones(size(data2)), ones(size(data2))+1], [f_ord(2,:); hex2rgb('#808080'); 1 0 0],'anova1', 1:3, 'wiskers');
-% eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
-% h.LineWidth = .8; h.EdgeColor = "none";
-% sc{1}.SizeData = 5; sc{2}.SizeData = 5; sc{3}.SizeData = 5;
-% sc{1}.MarkerFaceColor = hex2rgb('#808080'); sc{2}.MarkerFaceColor = hex2rgb('#808080'); sc{3}.MarkerFaceColor = hex2rgb('#808080');
-% sc{1}.MarkerEdgeColor = 'none'; sc{2}.MarkerEdgeColor = 'none'; sc{3}.MarkerEdgeColor = 'none';
-%
-% set(gca, 'Box', 'off', 'TickDir', 'out', 'TickLength',get(gca, 'TickLength')*4, 'yscale', y_scale)
-% ylabel({'wake-pre participation %'; 'non-members'})
-% set(gca, 'xticklabel', {'Novel' 'Fam' 'Anx'}, 'XTickLabelRotation', 0, 'fontsize', 7);
-% xlim([0.5 3.5])
-% ylim([0 3000])
+
+%%%%%%%%% % Open vs closed %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-% WAKE vs POST
-% % for memeber cells
-% subplot(2,4,3)
-% fprintf('<strong>PRE WAKE diff participation members: Nov Fam Anx</strong>\n')
-% data1 = all_p_wp_diff_mem(p_n_idx);
-% data2 = all_p_wp_diff_mem(p_f_idx);
-% data3 = all_p_wp_diff_mem(p_a_idx);
-%
-% [h, eb, sc] = MS_bar_w_err3(data1, data2, data3, [f_ord(2,:);f_ord(5,:); f_ord(1,:)],1, 'anova1', 1:3);
-% % [h, p, stats] = MS_rain_plot([data1, data2, data3],[zeros(size(data1)), ones(size(data2)), ones(size(data2))+1], [f_ord(2,:); hex2rgb('#808080'); 1 0 0],'anova1', 1:3, 'wiskers');
-% eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
-% h.LineWidth = .8; h.EdgeColor = "none";
-% sc{1}.SizeData = 5; sc{2}.SizeData = 5; sc{3}.SizeData = 5;
-% sc{1}.MarkerFaceColor = hex2rgb('#808080'); sc{2}.MarkerFaceColor = hex2rgb('#808080'); sc{3}.MarkerFaceColor = hex2rgb('#808080');
-% sc{1}.MarkerEdgeColor = 'none'; sc{2}.MarkerEdgeColor = 'none'; sc{3}.MarkerEdgeColor = 'none';
-%
-% set(gca, 'Box', 'off', 'TickDir', 'out', 'TickLength',get(gca, 'TickLength')*4, 'yscale', y_scale)
-% ylabel({'post/wake participation %'; 'members'})
-% set(gca, 'xticklabel', {'Novel' 'Fam' 'Anx'}, 'XTickLabelRotation', 0, 'fontsize', 7);
-% xlim([0.5 3.5])
-% ylim(y_lim)
-%
-%
-% % for non memeber cells
-% subplot(2,4,7)
-% fprintf('<strong>PRE WAKE diff participation non-members: Nov Fam Anx</strong>\n')
-% data1 = all_p_wp_diff_n_mem(p_n_idx);
-% data2 = all_p_wp_diff_n_mem(p_f_idx);
-% data3 = all_p_wp_diff_n_mem(p_a_idx);
-%
-% [h, eb, sc] = MS_bar_w_err3(data1, data2, data3, [f_ord(2,:);f_ord(5,:); f_ord(1,:)],1, 'anova1', 1:3);
-% % [h, p, stats] = MS_rain_plot([data1, data2, data3],[zeros(size(data1)), ones(size(data2)), ones(size(data2))+1], [f_ord(2,:); hex2rgb('#808080'); 1 0 0],'anova1', 1:3, 'wiskers');
-% eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
-% h.LineWidth = .8; h.EdgeColor = "none";
-% sc{1}.SizeData = 5; sc{2}.SizeData = 5; sc{3}.SizeData = 5;
-% sc{1}.MarkerFaceColor = hex2rgb('#808080'); sc{2}.MarkerFaceColor = hex2rgb('#808080'); sc{3}.MarkerFaceColor = hex2rgb('#808080');
-% sc{1}.MarkerEdgeColor = 'none'; sc{2}.MarkerEdgeColor = 'none'; sc{3}.MarkerEdgeColor = 'none';
-%
-% set(gca, 'Box', 'off', 'TickDir', 'out', 'TickLength',get(gca, 'TickLength')*4, 'yscale', y_scale)
-% ylabel({'post/wake participation %'; 'non-members'})
-% set(gca, 'xticklabel', {'Novel' 'Fam' 'Anx'}, 'XTickLabelRotation', 0, 'fontsize', 7);
-% xlim([0.5 3.5])
-% ylim(y_lim)
-
-% Open vs closed
 % OPEN for memeber cells
 subplot(2,4,4)
 fprintf('<strong>diff participation members (%s) Open vs closed</strong>\n', part_method)
@@ -727,11 +680,11 @@ fprintf('<strong>diff participation members (%s) Open vs closed</strong>\n', par
 % % fam anx data to scale the log plot properly.
 data1 = all_p_diff_mem_open(p_a_idx);
 data2 = all_p_diff_mem_close(p_a_idx);
-% [h, eb, sc] = MS_bar_w_err(data1, data2, [hex2rgb('#808080');f_ord(1,:)],1, 'ttest2', 1:2);
 
-% actual data
-% data1 = all_p_diff_mem(p_a_idx & all_cent == 0);
-% data2 = all_p_diff_mem(p_a_idx & all_cent == 1);
+z1 = (mean(data1, 'omitmissing')-1)./(std(data1, 'omitmissing')/sqrt(length(data1))); p1 = normcdf(z1);
+z2 = (mean(data2, 'omitmissing')-1)./(std(data2, 'omitmissing')/sqrt(length(data2))); p2 = normcdf(z2);
+fprintf('Open (z = %.2f, p = %.5f) closed (z = %.2f, p = %.5f)\n', z1, p1, z2, p2)
+
 [h, eb, sc] = MS_bar_w_err(data1, data2, [hex2rgb('#808080');f_ord(1,:)],1, 'ttest2', 3:4);
 eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
 h.LineWidth = 1; h.FaceColor = "none";
@@ -754,11 +707,10 @@ fprintf('<strong>diff participation non-members (%s) Open vs closed</strong>\n',
 % fam vs anx for scaling
 data1 = all_p_diff_n_mem_open(p_a_idx);
 data2 = all_p_diff_n_mem_close(p_a_idx);
-% [h, eb, sc] = MS_bar_w_err(data1, data2, [hex2rgb('#808080');f_ord(1,:)],1, 'ttest2', 1:2);
+z1 = (mean(data1, 'omitmissing')-1)./(std(data1, 'omitmissing')/sqrt(length(data1))); p1 = normcdf(z1);
+z2 = (mean(data2, 'omitmissing')-1)./(std(data2, 'omitmissing')/sqrt(length(data2))); p2 = normcdf(z2);
+fprintf('Open (z = %.2f, p = %.5f) closed (z = %.2f, p = %.5f)\n', z1, p1, z2, p2)
 
-% real data
-% data1 = all_p_diff_n_mem(p_a_idx & all_cent == 0);
-% data2 = all_p_diff_n_mem(p_a_idx & all_cent == 1);
 [h, eb, sc] = MS_bar_w_err(data1, data2, [hex2rgb('#808080');f_ord(1,:)],1, 'ttest2', 3:4);
 eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
 h.LineWidth = 1; h.FaceColor = "none";
@@ -1461,17 +1413,28 @@ end
 n_idx = find(novel_idx & ~anx_idx);
 f_idx = find(~novel_idx & ~anx_idx);
 a_idx = find(novel_idx & anx_idx);
+a_f_idx = find(~novel_idx & anx_idx & ~HS_idx);
+a_s_idx = find(HS_idx);
 
 % get the sess_indicies for the table
 pre_n_idx = ismember(Assmbly_tbls{iB}.Pre.Sess, n_idx);
 pre_f_idx = ismember(Assmbly_tbls{iB}.Pre.Sess, f_idx);
 pre_a_idx = ismember(Assmbly_tbls{iB}.Pre.Sess, a_idx);
+pre_a_f_idx = ismember(Assmbly_tbls{iB}.Pre.Sess, a_f_idx);
+pre_a_s_idx = ismember(Assmbly_tbls{iB}.Pre.Sess, a_s_idx);
+
 post_n_idx = ismember(Assmbly_tbls{iB}.Post.Sess, n_idx);
 post_f_idx = ismember(Assmbly_tbls{iB}.Post.Sess, f_idx);
 post_a_idx = ismember(Assmbly_tbls{iB}.Post.Sess, a_idx);
+post_a_f_idx = ismember(Assmbly_tbls{iB}.Post.Sess, a_f_idx);
+post_a_s_idx = ismember(Assmbly_tbls{iB}.Post.Sess, a_s_idx);
+
 wake_n_idx = ismember(wake_r_tbl{iB}.Sess, n_idx);
 wake_f_idx = ismember(wake_r_tbl{iB}.Sess, f_idx);
 wake_a_idx = ismember(wake_r_tbl{iB}.Sess, a_idx);
+wake_a_f_idx = ismember(wake_r_tbl{iB}.Sess, a_f_idx);
+wake_a_s_idx = ismember(wake_r_tbl{iB}.Sess, a_s_idx);
+
 pre_r_n_idx = ismember(PRE_r_tbl{iB}.Sess, n_idx);
 pre_r_f_idx = ismember(PRE_r_tbl{iB}.Sess, f_idx);
 pre_r_a_idx = ismember(PRE_r_tbl{iB}.Sess, a_idx);
@@ -1873,34 +1836,63 @@ ylim([0.5 5.5]); xlim([0 8])
 
 
 
+
+subplot(2,4,5); cla
+fprintf('<strong>Rate REM FAM vs ANX</strong>\n')
+rate_data = POST_r_tbl{1}.Rate(post_r_f_idx);
+ctrl_idx = POST_r_tbl{1}.ctrl(post_r_f_idx);
+data1 = rate_data(ctrl_idx == 0);
+
+rate_data = POST_r_tbl{1}.Rate(post_r_a_idx);
+ctrl_idx = POST_r_tbl{1}.ctrl(post_r_a_idx);
+data2 = rate_data(ctrl_idx == 0);
+
+[h, p, stats] = MS_rain_plot([data1; data2]',[zeros(size(data1)); ones(size(data2))],[f_ord(5,:); f_ord(1,:)],'ttest2', 1:2, 'wiskers');
+
+h(1).sc{1}.SizeData = 1; h(2).sc{1}.SizeData = 1;
+h(1).sc{1}.MarkerEdgeColor = 'none'; h(2).sc{1}.MarkerEdgeColor = 'none';
+%
+set(gca, 'Box', 'off', 'TickDir', 'out', 'TickLength',get(gca, 'TickLength')*2, 'LineWidth', 1)
+xlabel('Reactivations/min')
+set(gca,'ytick', 1:2, 'yticklabel', {'Wake' 'REMpost'}, 'yTickLabelRotation', 0, 'fontsize', 7);
+ylim([0.5 3.5]); xlim([0 8])
+
+
 % FAM vs ANX X wake vs REM 
 subplot(2,4,3)
 rate_data = wake_r_tbl{1}.Rate(wake_f_idx);
 ctrl_idx = wake_r_tbl{1}.ctrl(wake_f_idx);
-data_1 = rate_data(ctrl_idx == 0);
+data1 = rate_data(ctrl_idx == 0);
 
 rate_data = wake_r_tbl{1}.Rate(wake_a_idx);
 ctrl_idx = wake_r_tbl{1}.ctrl(wake_a_idx);
-data_2 = rate_data(ctrl_idx == 0);
+data2 = rate_data(ctrl_idx == 0);
 
 rate_data = POST_r_tbl{1}.Rate(post_r_f_idx);
 ctrl_idx = POST_r_tbl{1}.ctrl(post_r_f_idx);
-data_3 = rate_data(ctrl_idx == 0);
+data3 = rate_data(ctrl_idx == 0);
 
 rate_data = POST_r_tbl{1}.Rate(post_r_a_idx);
 ctrl_idx = POST_r_tbl{1}.ctrl(post_r_a_idx);
-data_4 = rate_data(ctrl_idx == 0);
+data4 = rate_data(ctrl_idx == 0);
+
+this_tbl = table([data1; data2; data3; data4],'VariableNames',{'Rate'}); 
+this_tbl.state  = categorical([repmat({'wake'}, size([data1; data2])); repmat({'post'}, size([data3; data4]))]);
+this_tbl.fam  = categorical([repmat({'fam'}, size(data1)); repmat({'anx'}, size(data2));repmat({'fam'}, size(data3)); repmat({'anx'}, size(data4))]);
 
 
-hold on
-[h, p, stats] = MS_rain_plot([data_1; data_2]',[zeros(size(data_1)); ones(size(data_2));],[f_ord(5,:); f_ord(1,:)],'ttest2', 1:2, 'wiskers');
-h(1).sc{1}.SizeData = 1; h(2).sc{1}.SizeData = 1; 
-h(1).sc{1}.MarkerEdgeColor = 'none'; h(2).sc{1}.MarkerEdgeColor = 'none';
 
-[h, p, stats] = MS_rain_plot([data_3; data_4]',[zeros(size(data_3)); ones(size(data_4));],[f_ord(5,:); f_ord(1,:)],'ttest2', 4:5, 'wiskers');
-h(1).sc{1}.SizeData = 1; h(2).sc{1}.SizeData = 1; 
-h(1).sc{1}.MarkerEdgeColor = 'none'; h(2).sc{1}.MarkerEdgeColor = 'none'; 
-% 
+[h, eb, sc] = MS_2way_plot(this_tbl, 'Rate ~ state * fam',[f_ord(5,:); f_ord(1,:)],[1 2 4 5]);
+
+eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
+h.LineWidth = .8; h.EdgeColor = "none";
+sc{1}.SizeData = 5; sc{2}.SizeData = 5; sc{4}.SizeData = 5; sc{4}.SizeData = 5;
+sc{1}.MarkerFaceColor = hex2rgb('#808080'); sc{2}.MarkerFaceColor = hex2rgb('#808080');
+sc{3}.MarkerFaceColor = hex2rgb('#808080'); sc{4}.MarkerFaceColor = hex2rgb('#808080');
+sc{1}.MarkerEdgeColor = 'none'; sc{2}.MarkerEdgeColor = 'none';
+sc{3}.MarkerEdgeColor = 'none'; sc{4}.MarkerEdgeColor = 'none';
+
+
 set(gca, 'Box', 'off', 'TickDir', 'out', 'TickLength',get(gca, 'TickLength')*2, 'LineWidth', 1)
 xlabel('Reactivations/min')
 set(gca,'ytick', [1 2 4 5], 'yticklabel', {'Wake FAM' 'Wake ANX' 'REM FAM' 'REM ANX'}, 'yTickLabelRotation', 0, 'fontsize', 7);
@@ -1908,43 +1900,75 @@ ylim([0.5 5.5]); xlim([0 8])
 
 
 
+
+
+% Rate of Sig Wake Asmbly fam vs Anx vs anx fam vs anx switch
+
 subplot(2,4,4); cla
-fprintf('<strong>Sess: Ctrl vs Anx Wake Rate A:</strong> \n')
-[h, eb, sc, p, stats] = MS_bar_w_err(data_1,data_2, [hex2rgb('#808080'); f_ord(1,:)],1, 'ttest2', 1:2); 
-eb.LineWidth = 1; %eb.Color = 'k'; eb.LineStyle = "--"; 
-h.LineWidth = 1; %h.FaceColor = "none";
-sc{1}.SizeData = 5; sc{2}.SizeData = 5; 
-sc{1}.MarkerFaceColor = 'k'; sc{2}.MarkerFaceColor = 'k'; 
-sc{1}.MarkerEdgeColor = 'none'; sc{2}.MarkerEdgeColor = 'none'; 
+fprintf('<strong>Post/Prediff Rate(%s): Fam v Anx v Fam Anx v Anx S</strong>\n', part_method)
 
-fprintf('<strong>Sess: Ctrl vs Anx REM Rate A:</strong> \n')
-[h, eb, sc, p, stats] = MS_bar_w_err(data_3,data_4, [hex2rgb('#808080'); f_ord(1,:)],1, 'ttest2', 4:5); 
-eb.LineWidth = 1; eb.Color = 'k'; %eb.LineStyle = "--"; 
-h.LineWidth = 1; h.FaceColor = "none"; h.EdgeColor = f_ord(1,:);
-sc{1}.SizeData = 5; sc{2}.SizeData = 5; 
-sc{1}.MarkerFaceColor = hex2rgb('#808080'); sc{2}.MarkerFaceColor = f_ord(1,:); 
-sc{1}.MarkerEdgeColor = 'none'; sc{2}.MarkerEdgeColor = 'none';
+rate_data = wake_r_tbl{1}.Rate(wake_f_idx);
+ctrl_idx = wake_r_tbl{1}.ctrl(wake_f_idx);
+data1 = rate_data(ctrl_idx == 0);
 
-% ylim([0 5])
-set(gca, 'Box', 'off', 'TickDir', 'out', 'TickLength',get(gca, 'TickLength')*2)
+rate_data = wake_r_tbl{1}.Rate(wake_a_idx);
+ctrl_idx = wake_r_tbl{1}.ctrl(wake_a_idx);
+data2 = rate_data(ctrl_idx == 0);
+
+rate_data = wake_r_tbl{1}.Rate(wake_a_f_idx);
+ctrl_idx = wake_r_tbl{1}.ctrl(wake_a_f_idx);
+data3 = rate_data(ctrl_idx == 0);
+
+rate_data = wake_r_tbl{1}.Rate(wake_a_s_idx);
+ctrl_idx = wake_r_tbl{1}.ctrl(wake_a_s_idx);
+data4 = rate_data(ctrl_idx == 0);
+
+
+[h, eb, sc] = MS_bar_w_err4(data1, data2, data3,data4, [f_ord(5,:);f_ord(1,:); .8 .8 .8; .8 .2 .8],1, 'anova1', 1:4,{'Fam' 'Anx', 'Fam Anx', 'Anx Switch'}, 'dunnett');
+eb.LineWidth = 1; eb.CapSize = 6;
+h.LineWidth = .8; h.EdgeColor = "none";
+sc{1}.SizeData = 5; sc{2}.SizeData = 5; sc{3}.SizeData = 5; sc{4}.SizeData = 5;
+sc{1}.MarkerFaceColor = hex2rgb('#808080'); sc{2}.MarkerFaceColor = hex2rgb('#808080'); sc{3}.MarkerFaceColor = hex2rgb('#808080'); sc{4}.MarkerFaceColor = hex2rgb('#808080');
+sc{1}.MarkerEdgeColor = 'none'; sc{2}.MarkerEdgeColor = 'none';  sc{3}.MarkerEdgeColor = 'none';  sc{4}.MarkerEdgeColor = 'none';
+xlim([0 5])
+
+set(gca, 'Box', 'off', 'TickDir', 'out', 'TickLength',get(gca, 'TickLength')*4)
 ylabel({'Wake'; 'Activations/min'})
-set(gca, 'ytick', [1 2 4 5],'xticklabel', {'Wake Nov' 'Wake Fam' 'REM Nov' 'REM Fam'}, 'XTickLabelRotation', 0, 'fontsize', 7);
-xlim([0.5 5.5])
+set(gca, 'xticklabel', {'Fam' 'Anx', 'Fam Anx', 'Anx Switch'}, 'XTickLabelRotation', 0, 'fontsize', 7)% 'ytick', [0 .1 1 10]);
+xlim([0.5 4.5])
+ylim(y_lim)
+y_t = get(gca, 'ytick');
 
 
-% number of Sig A fam vs Anx
-data_1 = Assmbly_tbls{iB}.wake.Rate(wake_n_idx & ~wake_a_idx);
-data_2 = Assmbly_tbls{iB}.wake.Rate(wake_f_idx & ~wake_a_idx);
+% Rate of Sig Post Asmbly fam vs Anx vs anx fam vs anx switch
 
-data_3 = Assmbly_tbls{iB}.Post.Rate(post_f_idx & ~post_a_idx);
-data_4 = Assmbly_tbls{iB}.Post.Rate(post_a_idx );
+subplot(2,4,8); cla
+fprintf('<strong>Post/Prediff Rate(%s): Fam v Anx v Fam Anx v Anx S</strong>\n', part_method)
+data1 = Assmbly_tbls{iB}.Post.Rate(post_f_idx & ~post_a_idx);
+data2 = Assmbly_tbls{iB}.Post.Rate(post_a_idx & ~post_f_idx);
+data3 = Assmbly_tbls{iB}.Post.Rate(post_a_f_idx);
+data4 = Assmbly_tbls{iB}.Post.Rate(post_a_s_idx);
 
-subplot(2,4,7)
-fprintf('<strong>Ctrl vs Anx Post Rate:</strong> \n')
-data_1 = Assmbly_tbls{iB}.Post.Rate(post_f_idx & ~post_a_idx);
-data_2 = Assmbly_tbls{iB}.Post.Rate(post_a_idx );
+[h, eb, sc] = MS_bar_w_err4(data1, data2, data3,data4, [f_ord(5,:);f_ord(1,:); .8 .8 .8; .8 .2 .8],1, 'anova1', 1:4,{'Fam' 'Anx', 'Fam Anx', 'Anx Switch'}, 'tukey-kramer');
+eb.LineWidth = 1; eb.CapSize = 6;
+h.LineWidth = .8; h.EdgeColor = "none";
+sc{1}.SizeData = 5; sc{2}.SizeData = 5; sc{3}.SizeData = 5; sc{4}.SizeData = 5;
+sc{1}.MarkerFaceColor = hex2rgb('#808080'); sc{2}.MarkerFaceColor = hex2rgb('#808080'); sc{3}.MarkerFaceColor = hex2rgb('#808080'); sc{4}.MarkerFaceColor = hex2rgb('#808080');
+sc{1}.MarkerEdgeColor = 'none'; sc{2}.MarkerEdgeColor = 'none';  sc{3}.MarkerEdgeColor = 'none';  sc{4}.MarkerEdgeColor = 'none';
 
-[h, eb, sc, p, stats] = MS_bar_w_err(data_1, data_2, [hex2rgb('#808080'); f_ord(1,:)],1, 'ttest2', 1:2); 
+set(gca, 'Box', 'off', 'TickDir', 'out', 'TickLength',get(gca, 'TickLength')*4)
+ylabel({'REM'; 'Reactivations/min'})
+set(gca, 'xticklabel', {'Fam' 'Anx', 'Fam Anx', 'Anx Switch'}, 'XTickLabelRotation', 0, 'fontsize', 7)% 'ytick', [0 .1 1 10]);
+xlim([0.5 4.5])
+yline(1, '--', 'color', hex2rgb('#808080'));
+ylim(y_lim)
+y_t = get(gca, 'ytick');
+
+% hold the data as a table for checking in R
+this_tbl = table([data1; data2; data3; data4],'VariableNames',{'Rate'}); 
+this_tbl.sess  = categorical([repmat({'fam'}, size(data1)); repmat({'anx'}, size(data2));repmat({'anx_fam'}, size(data3)); repmat({'anx_s'}, size(data4))]);
+
+
 
 
 % save it

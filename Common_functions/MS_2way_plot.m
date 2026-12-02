@@ -111,6 +111,24 @@ mdl = fitlm(tbl_in, formula);
 fprintf('fitlm(all_tbl, %s);)\n', formula)
 disp(mdl)
 
-an_mdl = anova(mdl, 'component');
+stats_out.an_mdl= anova(mdl, 'component');
+[p, stats_out.a_tbl, stats_out.stats] = anovan(tbl_in.(parts{1}), {tbl_in.(parts{2}), tbl_in.(parts{3})},...
+    'model', 'interaction', 'sstype', 1, 'varnames', {parts{2}, parts{3}}, 'display', 'off');
+
 fprintf('R style using anova(mdl, ''component'')\n')
-disp(an_mdl)
+disp(stats_out.an_mdl)
+
+
+% post hoc
+
+if p(1) > 0.05; h =1; else h=0; end
+
+[results, means] = multcompare(stats_out.stats,'Dimension', [1 2], 'display', 'off');
+stats_out.stats.std = means(:,2);
+
+stats_out.m_tbl =  array2table(results,"VariableNames", ...
+    [parts{2},parts{3},"Lower Limit","A-B","Upper Limit","P-value"]);
+
+
+
+% if results(2,end) < 0.05

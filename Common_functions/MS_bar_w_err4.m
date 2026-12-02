@@ -1,4 +1,4 @@
-function [hb, eb, sc, p, stats_out] =  MS_bar_w_err4(data_a, data_b,data_c,data_d, color, data_flag, stats, x_vals, grp_labels)
+function [hb, eb, sc, p, stats_out] =  MS_bar_w_err4(data_a, data_b,data_c,data_d, color, data_flag, stats, x_vals, grp_labels, post_hoc)
 
 
 if nargin < 5
@@ -7,20 +7,27 @@ if nargin < 5
     x_vals = [1 2 3]; % where to put the plot. useful for putting multiple together.
     color = MS_linspecer(3);
     grp_labels = {'Group A', 'Group B', 'Group C', 'Group D'};
+    post_hoc = 'tukey-kramer'; 
 elseif nargin < 6
     data_flag = 1;
     stats = 'anova1';
     x_vals = [1 2 3]; % where to put the plot. useful for putting multiple together.
     grp_labels = {'Group A', 'Group B', 'Group C', 'Group D'};
+    post_hoc = 'tukey-kramer'; 
 elseif nargin < 7
     stats = 'anova1';
     x_vals = [1 2 3];
     grp_labels = {'Group A', 'Group B', 'Group C', 'Group D'};
+    post_hoc = 'tukey-kramer'; 
 elseif nargin < 8
     x_vals = [1 2 3];
     grp_labels = {'Group A', 'Group B', 'Group C', 'Group D'};
+    post_hoc = 'tukey-kramer'; 
 elseif nargin < 9
     grp_labels = {'Group A', 'Group B', 'Group C', 'Group D'};
+    post_hoc = 'tukey-kramer'; 
+elseif nargin < 10
+    post_hoc = 'tukey-kramer'; 
 end
 
 if data_flag == 1
@@ -64,7 +71,7 @@ if ~isempty(stats)
 
             if p(1) > 0.05; h =1; else h=0; end
 
-            [results, means] = multcompare(stats_out.stats, 'display', 'off');
+            [results, means] = multcompare(stats_out.stats, 'display', 'off','CType', post_hoc );
             stats_out.stats.std = means(:,2);
 
             stats_out.m_tbl =  array2table(results,"VariableNames", ...
@@ -83,8 +90,8 @@ if ~isempty(stats)
             stats_out.stats.F = stats_out.a_tbl{2,5};
 
             if p(1) < 0.05; h =1; else h=0; end
-
-            [results, ~] = multcompare(stats_out.stats,  'display', 'off');
+          
+            [results, ~] = multcompare(stats_out.stats,  'display', 'off', 'CType', post_hoc);
             % means = [mean(d_mat(1,:), 'omitmissing'),mean(d_mat(2,:), 'omitmissing'), mean(d_mat(3,:), 'omitmissing'), mean(d_mat(4,:), 'omitmissing')]'
             stats_out.m_tbl =  array2table(results,"VariableNames", ...
                 ["Group A","Group B","Lower Limit","A-B","Upper Limit","P-value"]); %,"Mean","Standard Error"]);
@@ -144,7 +151,9 @@ if ~isempty(stats)
             % stats_out.stats.chi2 = stats_out.a_tbl{2,5};
 
             if p(1) > 0.05; h =1; else h=0; end
+            % stats_out.post_hoc = 'dunn-sidak'; % used here for flexibility.
 
+            [results, means] = multcompare(stats_out.stats, 'display', 'off','CType', post_hoc );
             [results, means] = multcompare(stats_out.stats, 'display', 'off');
             stats_out.stats.std = means(:,2);
 
@@ -218,7 +227,7 @@ if ~isempty(stats)
             text(median([x_vals(1) x_vals(3)])*.925, max(data_pool, [], 'all')*1.15, ['**** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8)
         end
 
-        plot([x_vals(1) x_vals(3)], [max(data_pool, [], 'all')*1.0 max(data_pool, [], 'all')*1.1], '-k', 'linewidth', 1)
+        plot([x_vals(1) x_vals(3)], [max(data_pool, [], 'all')*1.1 max(data_pool, [], 'all')*1.1], '-k', 'linewidth', 1)
         plot([x_vals(1) x_vals(1)], [max(data_pool, [], 'all')*1.075 max(data_pool, [], 'all')*1.1], '-k', 'linewidth', 1)
         plot([x_vals(3) x_vals(3)], [max(data_pool, [], 'all')*1.075 max(data_pool, [], 'all')*1.1], '-k', 'linewidth', 1)
 
@@ -246,66 +255,72 @@ if ~isempty(stats)
     end
 
     % 2 vs 3
-    this_p = stats_out.m_tbl.("P-value")(4);
+    if ~strcmpi(post_hoc, 'dunnett')
+        this_p = stats_out.m_tbl.("P-value")(4);
 
-    if ~isnan(this_p) && this_p < 0.05
+        if ~isnan(this_p) && this_p < 0.05
 
-        if (0.5 > this_p) && (this_p> 0.01)
-            text(median(x_vals(2:3)), max(data_pool, [], 'all')*1.25, ['* p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
-        elseif (0.1 >= this_p) && (this_p >= 0.001)
-            text(median(x_vals(2:3))*.975, max(data_pool, [], 'all')*1.25, ['** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
-        elseif this_p < 0.001
-            text(median(x_vals(2:3))*.95, max(data_pool, [], 'all')*1.25, ['*** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
-        elseif this_p < 0.0001
-            text(median(x_vals(2:3))*.95, max(data_pool, [], 'all')*1.25, ['**** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+            if (0.5 > this_p) && (this_p> 0.01)
+                text(median(x_vals(2:3)), max(data_pool, [], 'all')*1.25, ['* p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+            elseif (0.1 >= this_p) && (this_p >= 0.001)
+                text(median(x_vals(2:3))*.975, max(data_pool, [], 'all')*1.25, ['** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+            elseif this_p < 0.001
+                text(median(x_vals(2:3))*.95, max(data_pool, [], 'all')*1.25, ['*** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+            elseif this_p < 0.0001
+                text(median(x_vals(2:3))*.95, max(data_pool, [], 'all')*1.25, ['**** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+            end
+
+            plot(x_vals(2:3), [max(data_pool, [], 'all')*1.2 max(data_pool, [], 'all')*1.2], '-k', 'linewidth', 1)
+            plot([x_vals(2) x_vals(2)], [max(data_pool, [], 'all')*1.175 max(data_pool, [], 'all')*1.2], '-k', 'linewidth', 1)
+            plot([x_vals(3) x_vals(3)], [max(data_pool, [], 'all')*1.175 max(data_pool, [], 'all')*1.2], '-k', 'linewidth', 1)
+
         end
-
-        plot(x_vals(2:3), [max(data_pool, [], 'all')*1.2 max(data_pool, [], 'all')*1.2], '-k', 'linewidth', 1)
-        plot([x_vals(2) x_vals(2)], [max(data_pool, [], 'all')*1.175 max(data_pool, [], 'all')*1.2], '-k', 'linewidth', 1)
-        plot([x_vals(3) x_vals(3)], [max(data_pool, [], 'all')*1.175 max(data_pool, [], 'all')*1.2], '-k', 'linewidth', 1)
-
     end
 
     % 2 v 4
-    this_p = stats_out.m_tbl.("P-value")(5);
-    if ~isnan(this_p) && this_p < 0.05
+    if ~strcmpi(post_hoc, 'dunnett')
 
-        if (0.5 > this_p) && (this_p> 0.01)
-            text(median([x_vals(2) x_vals(4)]), max(data_pool, [], 'all')*1.25, ['* p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
-        elseif (0.1 >= this_p) && (this_p >= 0.001)
-            text(median([x_vals(2) x_vals(4)])*.975, max(data_pool, [], 'all')*1.25, ['** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
-        elseif this_p < 0.001
-            text(median([x_vals(2) x_vals(4)])*.95, max(data_pool, [], 'all')*1.25, ['*** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
-        elseif this_p < 0.0001
-            text(median([x_vals(2) x_vals(4)])*.95, max(data_pool, [], 'all')*1.25, ['**** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+        this_p = stats_out.m_tbl.("P-value")(5);
+        if ~isnan(this_p) && this_p < 0.05
+
+            if (0.5 > this_p) && (this_p> 0.01)
+                text(median([x_vals(2) x_vals(4)]), max(data_pool, [], 'all')*1.25, ['* p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+            elseif (0.1 >= this_p) && (this_p >= 0.001)
+                text(median([x_vals(2) x_vals(4)])*.975, max(data_pool, [], 'all')*1.25, ['** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+            elseif this_p < 0.001
+                text(median([x_vals(2) x_vals(4)])*.95, max(data_pool, [], 'all')*1.25, ['*** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+            elseif this_p < 0.0001
+                text(median([x_vals(2) x_vals(4)])*.95, max(data_pool, [], 'all')*1.25, ['**** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+            end
+
+            plot([x_vals(2) x_vals(4)], [max(data_pool, [], 'all')*1.2 max(data_pool, [], 'all')*1.2], '-k', 'linewidth', 1)
+            plot([x_vals(2) x_vals(2)], [max(data_pool, [], 'all')*1.175 max(data_pool, [], 'all')*1.2], '-k', 'linewidth', 1)
+            plot([x_vals(4) x_vals(4)], [max(data_pool, [], 'all')*1.175 max(data_pool, [], 'all')*1.2], '-k', 'linewidth', 1)
+
         end
-
-        plot([x_vals(2) x_vals(4)], [max(data_pool, [], 'all')*1.2 max(data_pool, [], 'all')*1.2], '-k', 'linewidth', 1)
-        plot([x_vals(2) x_vals(2)], [max(data_pool, [], 'all')*1.175 max(data_pool, [], 'all')*1.2], '-k', 'linewidth', 1)
-        plot([x_vals(4) x_vals(4)], [max(data_pool, [], 'all')*1.175 max(data_pool, [], 'all')*1.2], '-k', 'linewidth', 1)
-
     end
-
     % 3 v 4
-    this_p = stats_out.m_tbl.("P-value")(6);
-    if ~isnan(this_p) && this_p < 0.05
+    if ~strcmpi(post_hoc, 'dunnett')
 
-        if (0.5 > this_p) && (this_p> 0.01)
-            text(median([x_vals(3) x_vals(4)]), max(data_pool, [], 'all')*1.35, ['* p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
-        elseif (0.1 >= this_p) && (this_p >= 0.001)
-            text(median([x_vals(2) x_vals(4)])*.975, max(data_pool, [], 'all')*1.35, ['** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
-        elseif this_p < 0.001
-            text(median([x_vals(3) x_vals(4)])*.95, max(data_pool, [], 'all')*1.35, ['*** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
-        elseif this_p < 0.0001
-            text(median([x_vals(3) x_vals(4)])*.95, max(data_pool, [], 'all')*1.35, ['**** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+        this_p = stats_out.m_tbl.("P-value")(6);
+        if ~isnan(this_p) && this_p < 0.05
+
+            if (0.5 > this_p) && (this_p> 0.01)
+                text(median([x_vals(3) x_vals(4)]), max(data_pool, [], 'all')*1.35, ['* p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+            elseif (0.1 >= this_p) && (this_p >= 0.001)
+                text(median([x_vals(2) x_vals(4)])*.975, max(data_pool, [], 'all')*1.35, ['** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+            elseif this_p < 0.001
+                text(median([x_vals(3) x_vals(4)])*.95, max(data_pool, [], 'all')*1.35, ['*** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+            elseif this_p < 0.0001
+                text(median([x_vals(3) x_vals(4)])*.95, max(data_pool, [], 'all')*1.35, ['**** p = ' num2str(this_p, 3)], 'color', 'k', 'FontSize',8, 'HorizontalAlignment','center')
+            end
+
+            plot([x_vals(3) x_vals(4)], [max(data_pool, [], 'all')*1.3 max(data_pool, [], 'all')*1.3], '-k', 'linewidth', 1)
+            plot([x_vals(3) x_vals(3)], [max(data_pool, [], 'all')*1.275 max(data_pool, [], 'all')*1.3], '-k', 'linewidth', 1)
+            plot([x_vals(4) x_vals(4)], [max(data_pool, [], 'all')*1.275 max(data_pool, [], 'all')*1.3], '-k', 'linewidth', 1)
+
         end
-
-        plot([x_vals(3) x_vals(4)], [max(data_pool, [], 'all')*1.3 max(data_pool, [], 'all')*1.3], '-k', 'linewidth', 1)
-        plot([x_vals(3) x_vals(3)], [max(data_pool, [], 'all')*1.275 max(data_pool, [], 'all')*1.3], '-k', 'linewidth', 1)
-        plot([x_vals(4) x_vals(4)], [max(data_pool, [], 'all')*1.275 max(data_pool, [], 'all')*1.3], '-k', 'linewidth', 1)
-
     end
-
     % report the posthoc
     if isfield(stats_out, 'm_tbl')
 
@@ -325,22 +340,25 @@ if ~isempty(stats)
             fprintf('%s (%.2f +/- %.2f)  Vs %s (%.2f +/- %.2f); p =  %.5f \n',grp_labels{1},mean(data_a, 'omitnan'),MS_SEM(data_a),grp_labels{4},mean(data_d, 'omitnan'),MS_SEM(data_d),  stats_out.m_tbl.("P-value")(3))
         end
 
-        if stats_out.m_tbl.("P-value")(4) < 0.05
-            fprintf('%s (%.2f +/- %.2f)  Vs %s(%.2f +/- %.2f); p =  <strong>%.5f</strong> \n',grp_labels{2},mean(data_b, 'omitnan'),MS_SEM(data_b),grp_labels{3},mean(data_c, 'omitnan'),MS_SEM(data_c),  stats_out.m_tbl.("P-value")(4))
-        else
-            fprintf('%s (%.2f +/- %.2f)  Vs %s(%.2f +/- %.2f); p =  %.5f\n',grp_labels{2},mean(data_b, 'omitnan'),MS_SEM(data_b),grp_labels{3},mean(data_c, 'omitnan'),MS_SEM(data_c),  stats_out.m_tbl.("P-value")(4))
-        end
+        if ~strcmpi(post_hoc, 'dunnett')
 
-        if stats_out.m_tbl.("P-value")(5) < 0.05
-            fprintf('%s (%.2f +/- %.2f)  Vs %s (%.2f +/- %.2f); p =  <strong>%.5f</strong> \n',grp_labels{2},mean(data_b, 'omitnan'),MS_SEM(data_b),grp_labels{4},mean(data_d, 'omitnan'),MS_SEM(data_d),  stats_out.m_tbl.("P-value")(5))
-        else
-            fprintf('%s (%.2f +/- %.2f)  Vs %s (%.2f +/- %.2f); p =  %.5f\n',grp_labels{2},mean(data_b, 'omitnan'),MS_SEM(data_b),grp_labels{4},mean(data_d, 'omitnan'),MS_SEM(data_d),  stats_out.m_tbl.("P-value")(5))
-        end
+            if stats_out.m_tbl.("P-value")(4) < 0.05
+                fprintf('%s (%.2f +/- %.2f)  Vs %s(%.2f +/- %.2f); p =  <strong>%.5f</strong> \n',grp_labels{2},mean(data_b, 'omitnan'),MS_SEM(data_b),grp_labels{3},mean(data_c, 'omitnan'),MS_SEM(data_c),  stats_out.m_tbl.("P-value")(4))
+            else
+                fprintf('%s (%.2f +/- %.2f)  Vs %s(%.2f +/- %.2f); p =  %.5f\n',grp_labels{2},mean(data_b, 'omitnan'),MS_SEM(data_b),grp_labels{3},mean(data_c, 'omitnan'),MS_SEM(data_c),  stats_out.m_tbl.("P-value")(4))
+            end
 
-        if stats_out.m_tbl.("P-value")(6) < 0.05
-            fprintf('%s(%.2f +/- %.2f)  Vs %s (%.2f +/- %.2f); p =  <strong>%.5f</strong> \n',grp_labels{3},mean(data_c, 'omitnan'),MS_SEM(data_c),grp_labels{4},mean(data_d, 'omitnan'),MS_SEM(data_d),  stats_out.m_tbl.("P-value")(6))
-        else
-            fprintf('%s(%.2f +/- %.2f)  Vs %s (%.2f +/- %.2f); p =  %.5f \n',grp_labels{3},mean(data_c, 'omitnan'),MS_SEM(data_c),grp_labels{4},mean(data_d, 'omitnan'),MS_SEM(data_d),  stats_out.m_tbl.("P-value")(6))
+            if stats_out.m_tbl.("P-value")(5) < 0.05
+                fprintf('%s (%.2f +/- %.2f)  Vs %s (%.2f +/- %.2f); p =  <strong>%.5f</strong> \n',grp_labels{2},mean(data_b, 'omitnan'),MS_SEM(data_b),grp_labels{4},mean(data_d, 'omitnan'),MS_SEM(data_d),  stats_out.m_tbl.("P-value")(5))
+            else
+                fprintf('%s (%.2f +/- %.2f)  Vs %s (%.2f +/- %.2f); p =  %.5f\n',grp_labels{2},mean(data_b, 'omitnan'),MS_SEM(data_b),grp_labels{4},mean(data_d, 'omitnan'),MS_SEM(data_d),  stats_out.m_tbl.("P-value")(5))
+            end
+
+            if stats_out.m_tbl.("P-value")(6) < 0.05
+                fprintf('%s(%.2f +/- %.2f)  Vs %s (%.2f +/- %.2f); p =  <strong>%.5f</strong> \n',grp_labels{3},mean(data_c, 'omitnan'),MS_SEM(data_c),grp_labels{4},mean(data_d, 'omitnan'),MS_SEM(data_d),  stats_out.m_tbl.("P-value")(6))
+            else
+                fprintf('%s(%.2f +/- %.2f)  Vs %s (%.2f +/- %.2f); p =  %.5f \n',grp_labels{3},mean(data_c, 'omitnan'),MS_SEM(data_c),grp_labels{4},mean(data_d, 'omitnan'),MS_SEM(data_d),  stats_out.m_tbl.("P-value")(6))
+            end
         end
     end
 
@@ -374,4 +392,7 @@ eb(1).CapSize = eb(1).CapSize*2;
 if ~exist('hb','var')
     hb = sc;
 end
+
+stats_out.post_hoc = post_hoc; % used here for pairwise.
+
 
