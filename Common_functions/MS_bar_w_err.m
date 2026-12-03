@@ -53,15 +53,15 @@ if ~isempty(stats)
             eff_s = meanEffectSize(data_a, data_b, "Effect","cohen");
         case 'ranksum'
             % disp('using ranksum')
-            [h, p, ~,stats] = ranksum(data_a, data_b);
-            eff_s = meanEffectSize(data_a, data_b, "Effect","cohen");
+            [p, h, stats] = ranksum(data_a, data_b);
+            eff_s = meanEffectSize(data_a, data_b, "Effect","cliff");
 
         case 'signrank'
             % disp('using signrank')
             [p, h, stats] = signrank(data_a', data_b');
 
             plot([offsets_a, offsets_b]', [data_a ;data_b], '-', 'Color', [.5 .5 .5])
-            eff_s = meanEffectSize(data_a, data_b, "Effect","cohen", 'Paired',true);
+            eff_s = meanEffectSize(data_a, data_b, "Effect","cliff", 'Paired',true);
 
     end
 
@@ -97,18 +97,29 @@ if ~isempty(stats)
             fprintf('<strong>%s</strong> - t(%d) = %.2f, p = %.5f ',stats_test, stats.df,stats.tstat, p)
         end
 
-    fprintf('| Cohen d = %.2f \n', eff_s.Effect);
+    fprintf('| standardized r = %.2f \n', eff_s.Effect);
     fprintf('Group A (%.2f +/- %.2f)  Vs Group B (%.2f +/- %.2f) \n\n',mean(data_a, 'omitnan'),MS_SEM(data_a),mean(data_b, 'omitnan'),MS_SEM(data_b))
 
 
-    else
+    elseif contains(stats_test, 'ranksum')
+        if p(1) < 0.05
+            fprintf('<strong>%s</strong> - W = <strong>%.2f</strong>, p = <strong>%.5f</strong> ',stats_test, stats.ranksum, p)
+        else
+            fprintf('<strong>%s</strong> - W = %.2f, p = %.5f ',stats_test,stats.ranksum, p)
+        end
+
+        fprintf('| cliff = %.2f \n', eff_s.Effect);
+        fprintf('Group A (%.2f +/- %.2f)  Vs Group B (%.2f +/- %.2f) \n\n',median(data_a, 'omitnan'),MS_SEM(data_a),median(data_b, 'omitnan'),MS_SEM(data_b))
+
+
+    elseif contains(stats_test, 'signrank')
         if p(1) < 0.05
             fprintf('<strong>%s</strong> - W = <strong>%.2f</strong>, p = <strong>%.5f</strong> ',stats_test, stats.signedrank, p)
         else
             fprintf('<strong>%s</strong> - W = %.2f, p = %.5f ',stats_test,stats.signedrank, p)
         end
 
-    fprintf('| Cohen d = %.2f \n', eff_s.Effect);
+    fprintf('| cliff = %.2f \n', eff_s.Effect);
     fprintf('Group A (%.2f +/- %.2f)  Vs Group B (%.2f +/- %.2f) \n\n',median(data_a, 'omitnan'),MS_SEM(data_a),median(data_b, 'omitnan'),MS_SEM(data_b))
 
 

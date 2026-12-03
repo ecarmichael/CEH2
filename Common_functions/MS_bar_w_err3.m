@@ -1,4 +1,4 @@
-function [hb, eb, sc, p, stats_out] =  MS_bar_w_err3(data_a, data_b,data_c, color, data_flag, stats, x_vals, grp_names)
+function [hb, eb, sc, p, stats_out] =  MS_bar_w_err3(data_a, data_b,data_c, color, data_flag, stats, x_vals, grp_names, post_hoc)
 
 
 if nargin < 4
@@ -7,20 +7,39 @@ if nargin < 4
     x_vals = [1 2 3]; % where to put the plot. useful for putting multiple together.
     color = MS_linspecer(3);
     grp_names = {'Group A', 'Group B', 'Group C'};
+    if contains(stats, 'anova')
+        post_hoc = 'tukey-kramer'; else post_hoc = 'dunn-sidak';
+    end
 elseif nargin < 5
     data_flag = 1;
     stats = 'anova1';
     x_vals = [1 2 3]; % where to put the plot. useful for putting multiple together.
     grp_names = {'Group A', 'Group B', 'Group C'};
+    if contains(stats, 'anova')
+        post_hoc = 'tukey-kramer'; else post_hoc = 'dunn-sidak';
+    end
 elseif nargin < 6
     stats = 'anova1';
     x_vals = [1 2 3];
     grp_names = {'Group A', 'Group B', 'Group C'};
+    if contains(stats, 'anova')
+        post_hoc = 'tukey-kramer'; else post_hoc = 'dunn-sidak';
+    end
 elseif nargin < 7
     x_vals = [1 2 3];
     grp_names = {'Group A', 'Group B', 'Group C'};
+    if contains(stats, 'anova')
+        post_hoc = 'tukey-kramer'; else post_hoc = 'dunn-sidak';
+    end
 elseif nargin < 8
     grp_names = {'Group A', 'Group B', 'Group C'};
+    if contains(stats, 'anova')
+        post_hoc = 'tukey-kramer'; else post_hoc = 'dunn-sidak';
+    end
+elseif nargin < 9
+    if contains(stats, 'anova')
+        post_hoc = 'tukey-kramer'; else post_hoc = 'dunn-sidak';
+    end
 end
 
 if data_flag == 1
@@ -60,16 +79,16 @@ if ~isempty(stats)
 
             if p(1) > 0.05; h =1; else h=0; end
 
-            [results, means] = multcompare(stats_out.stats, 'display', 'off');
+            [results, means] = multcompare(stats_out.stats, 'display', 'off','CType', post_hoc );
             stats_out.m_tbl =  array2table([results,means],"VariableNames", ...
                 ["Group A","Group B","Lower Limit","A-B","Upper Limit","P-value","Mean","Standard Error"]);
 
-                % print the results
-    if p(1) < 0.05
-        fprintf('<strong>%s</strong> - F(<strong>%d</strong>,<strong>%d</strong>): <strong>%.2f</strong> p = <strong>%.5f</strong>\n',stats, stats_out.a_tbl{2,3},stats_out.stats.df, stats_out.stats.F, stats_out.a_tbl{2,6})
-    else
-        fprintf('<strong>%s</strong> - F(%d,%d): %.2f p = %.5f \n',stats, stats_out.a_tbl{2,3},stats_out.stats.df, stats_out.stats.F, stats_out.a_tbl{2,6})
-    end
+            % print the results
+            if p(1) < 0.05
+                fprintf('%s - F(%d,%d): <strong>%.2f</strong> p = <strong>%.5f</strong>\n',stats, stats_out.a_tbl{2,3},stats_out.stats.df, stats_out.stats.F, stats_out.a_tbl{2,6})
+            else
+                fprintf('%s - F(%d,%d): %.2f p = %.5f \n',stats, stats_out.a_tbl{2,3},stats_out.stats.df, stats_out.stats.F, stats_out.a_tbl{2,6})
+            end
 
         case 'anova2'
             % disp('using ttest')
@@ -78,37 +97,37 @@ if ~isempty(stats)
 
             if p(1) < 0.05; h =1; else h=0; end
 
-            [results, means] = multcompare(stats_out.stats,  'display', 'off');
+            [results, means] = multcompare(stats_out.stats,  'display', 'off','CType', post_hoc );
             stats_out.m_tbl =  array2table([results,means],"VariableNames", ...
                 ["Group A","Group B","Lower Limit","A-B","Upper Limit","P-value","Mean","Standard Error"]);
 
             plot([offsets_a, offsets_b]', [data_a ,data_b]', '-', 'Color', [.5 .5 .5])
             plot([offsets_b, offsets_c]', [data_b ,data_c]', '-', 'Color', [.5 .5 .5])
 
-    % print the results
-    if p(1) < 0.05
-        fprintf('<strong>%s</strong> - F(<strong>%d</strong>,<strong>%d</strong>): <strong>%.2f</strong> p = <strong>%.5f</strong>\n',stats, stats_out.a_tbl{2,3},stats_out.stats.df, stats_out.stats.F, stats_out.a_tbl{2,6})
-    else
-        fprintf('<strong>%s</strong> - F(%d,%d): %.2f p = %.5f \n',stats, stats_out.a_tbl{2,3},stats_out.stats.df, stats_out.stats.F, stats_out.a_tbl{2,6})
-    end
+            % print the results
+            if p(1) < 0.05
+                fprintf('%s - F(%d,%d): <strong>%.2f</strong> p = <strong>%.5f</strong>\n',stats, stats_out.a_tbl{2,3},stats_out.stats.df, stats_out.stats.F, stats_out.a_tbl{2,6})
+            else
+                fprintf('%s - F(%d,%d): %.2f p = %.5f \n',stats, stats_out.a_tbl{2,3},stats_out.stats.df, stats_out.stats.F, stats_out.a_tbl{2,6})
+            end
 
-            case 'ranova'
-                disp('using RANOVA')
-                rm = fitrm(tbl, 'A-C ~ 1', 'WithinDesign',withinTbl);
+        case 'ranova'
+            disp('using RANOVA')
+            rm = fitrm(tbl, 'A-C ~ 1', 'WithinDesign',withinTbl);
 
-                stats_out.r_tbl = ranova(rm,'WithinModel', 'Rep');
+            stats_out.r_tbl = ranova(rm,'WithinModel', 'Rep');
 
-                
 
-                p = stats_out.r_tbl.pValue(3); 
 
-                if p(1) < 0.05; h =1; else h=0; end
+            p = stats_out.r_tbl.pValue(3);
 
-                % reconstruct to match ANOVA
+            if p(1) < 0.05; h =1; else h=0; end
 
-                [stats_out.m_tbl] = multcompare(rm, 'Rep', 'ComparisonType', 'bonferroni'); 
+            % reconstruct to match ANOVA
 
-            stats_out.m_tbl =  stats_out.m_tbl([1,2,4],:); 
+            [stats_out.m_tbl] = multcompare(rm, 'Rep', 'ComparisonType', 'bonferroni');
+
+            stats_out.m_tbl =  stats_out.m_tbl([1,2,4],:);
             stats_out.m_tbl = renamevars(stats_out.m_tbl, "Rep_1", "Group A");
             stats_out.m_tbl = renamevars(stats_out.m_tbl, "Rep_2", "Group B");
             stats_out.m_tbl = renamevars(stats_out.m_tbl, "pValue", "P-value");
@@ -118,12 +137,12 @@ if ~isempty(stats)
             plot([offsets_a, offsets_b]', [data_a ,data_b]', '-', 'Color', [.5 .5 .5])
             plot([offsets_b, offsets_c]', [data_b ,data_c]', '-', 'Color', [.5 .5 .5])
 
-    % print the results
-    if p(1) < 0.05
-        fprintf('<strong>%s</strong> - F(<strong>%d</strong>,<strong>%d</strong>): <strong>%.2f</strong> p = <strong>%.5f</strong>\n',stats, stats_out.r_tbl.DF(3),stats_out.r_tbl.DF(4), stats_out.r_tbl.pValue(3), p)
-    else
-        fprintf('<strong>%s</strong> - F(%d,%d): %.2f p = %.5f \n',stats, stats_out.r_tbl.DF(3),stats_out.r_tbl.DF(4), stats_out.r_tbl.pValue(3), p)
-    end
+            % print the results
+            if p(1) < 0.05
+                fprintf('%s - W(%d,%d): <strong>%.2f</strong> p = <strong>%.5f</strong>\n',stats, stats_out.r_tbl.DF(3),stats_out.r_tbl.DF(4), stats_out.r_tbl.pValue(3), p)
+            else
+                fprintf('%s- W(%d,%d): %.2f p = %.5f \n',stats, stats_out.r_tbl.DF(3),stats_out.r_tbl.DF(4), stats_out.r_tbl.pValue(3), p)
+            end
 
         case 'KW' % nonparametric version of anova1
             % disp('using ks')
@@ -132,7 +151,7 @@ if ~isempty(stats)
 
             if p(1) > 0.05; h =1; else h=0; end
 
-            [results, means] = multcompare(stats_out.stats, 'display', 'off');
+            [results, means] = multcompare(stats_out.stats, 'display', 'off','CType', post_hoc );
             stats_out.stats.std = means(:,2);
 
             stats_out.m_tbl =  array2table(results,"VariableNames", ...
@@ -238,6 +257,7 @@ if ~isempty(stats)
 
     % report the posthoc
     if isfield(stats_out, 'm_tbl')
+        fprintf('%s posthoc used\n', post_hoc)
         if stats_out.m_tbl.("P-value")(1) < 0.05
             fprintf('%s (%.2f +/- %.2f)  Vs %s(%.2f +/- %.2f); p =  <strong>%.5f</strong> \n',grp_names{1}, mean(data_a, 'omitnan'),MS_SEM(data_a),grp_names{2}, mean(data_b, 'omitnan'),MS_SEM(data_b),  stats_out.m_tbl.("P-value")(1))
         else

@@ -154,7 +154,6 @@ if ~isempty(stats)
             % stats_out.post_hoc = 'dunn-sidak'; % used here for flexibility.
 
             [results, means] = multcompare(stats_out.stats, 'display', 'off','CType', post_hoc );
-            [results, means] = multcompare(stats_out.stats, 'display', 'off');
             stats_out.stats.std = means(:,2);
 
             stats_out.m_tbl =  array2table(results,"VariableNames", ...
