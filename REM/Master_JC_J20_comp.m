@@ -67,6 +67,13 @@ Asmbly_tbl = readtable([fig_dir filesep 'Assembly_participation_tbl.csv']);
 Asmbly_j20_tbl = readtable([fig_dir filesep 'J20_Assembly_participation_tbl.csv']);
 
 
+
+%% load the combined csv
+
+Asmbly_tbl = readtable([fig_dir filesep 'asmbly_table_j20_comp.csv']);
+
+
+
 %%
 
 part_method ='sd';
@@ -200,23 +207,41 @@ all_tbl(:,3:4) = [];
 % disp(an_mdl)
 
 subplot(2,4,3:4); cla
-[h, eb, sc] = MS_2way_plot(all_tbl, 'Member ~ sess * j20',[f_ord(2,:); f_ord(5,:)],[1 2 4 5]);
+[h, eb, sc] = MS_2way_plot(all_tbl, 'Member ~ sess * j20',[f_ord(2,:); f_ord(5,:)],[1 2 3 4]);
 
 eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
 h.LineWidth = .8; h.EdgeColor = "none";
-sc{1}.SizeData = 5; sc{2}.SizeData = 5; sc{4}.SizeData = 5; sc{4}.SizeData = 5;
+sc{1}.SizeData = 5; sc{2}.SizeData = 5; sc{3}.SizeData = 5; sc{4}.SizeData = 5;
 sc{1}.MarkerFaceColor = hex2rgb('#808080'); sc{2}.MarkerFaceColor = hex2rgb('#808080');
 sc{3}.MarkerFaceColor = hex2rgb('#808080'); sc{4}.MarkerFaceColor = hex2rgb('#808080');
 sc{1}.MarkerEdgeColor = 'none'; sc{2}.MarkerEdgeColor = 'none';
 sc{3}.MarkerEdgeColor = 'none'; sc{4}.MarkerEdgeColor = 'none';
+xlim([0.5 8.5])
+yline(1, '--', 'color', hex2rgb('#808080'));
+set(gca, 'Box', 'off', 'TickDir', 'out', 'TickLength',get(gca, 'TickLength')*4, 'yscale', y_scale)
+% ylabel({'post-pre participation'; 'non-members'})
+set(gca, 'fontsize', 7, 'ytick', [0 .1 1 10]);
+
 
 subplot(2,4,7:8); cla
-[h, eb, sc] = MS_2way_plot(all_tbl, 'NonMember ~ sess * j20',[f_ord(2,:); f_ord(5,:)],[1 2 4 5]);
+[h, eb, sc] = MS_2way_plot(all_tbl, 'NonMember ~ sess * j20',[f_ord(2,:); f_ord(5,:)],[1 2 3 4]);
 
 eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
 h.LineWidth = .8; h.EdgeColor = "none";
-sc{1}.SizeData = 5; sc{2}.SizeData = 5; sc{4}.SizeData = 5; sc{4}.SizeData = 5;
+sc{1}.SizeData = 5; sc{2}.SizeData = 5; sc{3}.SizeData = 5; sc{4}.SizeData = 5;
 sc{1}.MarkerFaceColor = hex2rgb('#808080'); sc{2}.MarkerFaceColor = hex2rgb('#808080');
 sc{3}.MarkerFaceColor = hex2rgb('#808080'); sc{4}.MarkerFaceColor = hex2rgb('#808080');
 sc{1}.MarkerEdgeColor = 'none'; sc{2}.MarkerEdgeColor = 'none';
 sc{3}.MarkerEdgeColor = 'none'; sc{4}.MarkerEdgeColor = 'none';
+xlim([0.5 8.5])
+yline(1, '--', 'color', hex2rgb('#808080'));
+
+set(gca, 'Box', 'off', 'TickDir', 'out', 'TickLength',get(gca, 'TickLength')*4, 'yscale', y_scale)
+% ylabel({'post-pre participation'; 'non-members'})
+set(gca, 'fontsize', 7, 'ytick', [0 .1 1 10]);
+
+
+f_pos = [1 6 6.25 3.4];
+set(gcf,'Units','inch','OuterPosition',f_pos);
+exportgraphics(gcf, [fig_dir filesep 'Assembly_participation_j20.pdf'], 'ContentType', 'vector');
+
