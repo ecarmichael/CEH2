@@ -4,7 +4,7 @@ library(rstatix)
 library(ggplot2)
 
 
-asmbly_tble <- read_csv("C:/Users/ecar/Desktop/asmbly_tble.csv")
+asmbly_tble <- read.csv('/Users/ecar/Williams Lab Dropbox/Eric Carmichael/Comp_Can_inter/PC9/checks/Assembly_participation_tbl.csv')
 
 lm_ass <- lm(Member ~ sess + j20 + sess:j20, data = asmbly_tble)
 > resid_panel(lm_ass,
