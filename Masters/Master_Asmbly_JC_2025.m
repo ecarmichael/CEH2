@@ -145,8 +145,8 @@ A_out = A_out(1:11);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 method = 'binary';
 
-% load([main_dir  strrep('Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\B_out_', '\', filesep) method '.mat'], 'B_out')
-load([main_dir  strrep('Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\J_out_', '\', filesep) method '.mat'], 'J_out')
+load([main_dir  strrep('Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\B_out_', '\', filesep) method '.mat'], 'B_out')
+% load([main_dir  strrep('Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\J_out_', '\', filesep) method '.mat'], 'J_out')
 
 % rename due to progressive structure naming convention above.
 A_out = B_out;
@@ -748,7 +748,7 @@ tbl_p_diff = table(all_p_diff_mem', all_p_diff_n_mem', p_n_idx',p_f_idx', p_a_id
 % writetable(this_tbl, [fig_dir filesep 'Assembly_participation_tbl.csv'])
 
 
-exportgraphics(gcf, [fig_dir filesep 'Assembly_participation_HAT.pdf'], 'ContentType', 'vector');
+% exportgraphics(gcf, [fig_dir filesep 'Assembly_participation_HAT.pdf'], 'ContentType', 'vector');
 
 %% just the anxiety for scaling. 
 figure(10021)
