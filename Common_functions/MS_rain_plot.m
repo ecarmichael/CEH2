@@ -74,7 +74,101 @@ view([90 -90])
 %%
 
 if ~isempty(stats)
-    if length(grps) == 3
+
+    if length(grps) == 2
+        data_a = data_in(group_idx == grps(1)); 
+        data_b = data_in(group_idx == grps(2)); 
+
+        switch stats
+            case 'ttest'
+                % disp('using ttest')
+                [h, p, ~, stats_out.stats] = ttest(data_a, data_b);
+
+                % add connections between points.
+
+                plot([offsets_a, offsets_b]', [data_a ;data_b], '-', 'Color', [.5 .5 .5])
+                eff_s = meanEffectSize(data_a, data_b, "Effect","cohen", 'Paired',true);
+                stats_test = 'paired t-test'; 
+            case 'ttest2'
+                % disp('using ttest2')
+                [h, p, ~,stats_out.stats] = ttest2(data_a, data_b);
+                eff_s = meanEffectSize(data_a, data_b, "Effect","cohen");
+            case 'ranksum'
+                % disp('using ranksum')
+                [p, h, stats_out.stats] = ranksum(data_a, data_b);
+                eff_s = meanEffectSize(data_a, data_b, "Effect","cliff");
+
+            case 'signrank'
+                % disp('using signrank')
+                [p, h, stats_out.stats] = signrank(data_a', data_b');
+
+                plot([offsets_a, offsets_b]', [data_a ;data_b], '-', 'Color', [.5 .5 .5])
+                eff_s = meanEffectSize(data_a, data_b, "Effect","cliff", 'Paired',true);
+
+        end
+
+        % compute the effect size.
+
+
+
+        if ~isnan(h) && h == 1
+            if size(data_a,2) == 1
+                data_pool = [data_a; data_b];
+            else
+                data_pool = [data_a, data_b];
+            end
+            if (0.5 > p) && (p > 0.01)
+                text( max(data_pool, [], 'all')*1.1, median(x_vals),'*', 'color', 'k', 'FontSize',10)
+            elseif (0.1 >= p) && (p >= 0.001)
+                text( max(data_pool, [], 'all')*1.1,median(x_vals)*.975, '**', 'color', 'k', 'FontSize',10)
+            elseif p < 0.001
+                text( max(data_pool, [], 'all')*1.1,median(x_vals)*.95, '***', 'color', 'k', 'FontSize',10)
+            elseif p < 0.0001
+                text(max(data_pool, [], 'all')*1.1,median(x_vals)*.95, '****', 'color', 'k', 'FontSize',10)
+            end
+
+            text(max(data_pool, [], 'all')*1.15,median(x_vals)*1.1, ['   p = ' num2str(p, 3)], 'color', 'k', 'FontSize',10)
+
+            plot( [max(data_pool, [], 'all')*1.05 max(data_pool, [], 'all')*1.05],x_vals, '-k', 'linewidth', 1)
+        end
+
+        if contains(stats , 'test')
+            if p(1) < 0.05
+                fprintf('<strong>%s</strong> - t(<strong>%d</strong>) = <strong>%.2f</strong>, p = <strong>%.5f</strong> ',stats, stats_out.stats.df,stats_out.stats.tstat, p)
+            else
+                fprintf('<strong>%s</strong> - t(%d) = %.2f, p = %.5f ',stats, stats_out.stats.df,stats_out.stats.tstat, p)
+            end
+
+            fprintf('| standardized r = %.2f \n', eff_s.Effect);
+            fprintf('Group A (%.2f +/- %.2f)  Vs Group B (%.2f +/- %.2f) \n\n',mean(data_a, 'omitnan'),MS_SEM(data_a),mean(data_b, 'omitnan'),MS_SEM(data_b))
+
+
+        elseif contains(stats, 'ranksum')
+            if p(1) < 0.05
+                fprintf('<strong>%s</strong> - W = <strong>%.2f</strong>, p = <strong>%.5f</strong> ',stats, stats_out.stats.ranksum, p)
+            else
+                fprintf('<strong>%s</strong> - W = %.2f, p = %.5f ',stats,stats_out.stats.ranksum, p)
+            end
+
+            fprintf('| cliff = %.2f \n', eff_s.Effect);
+            fprintf('Group A (%.2f +/- %.2f)  Vs Group B (%.2f +/- %.2f) \n\n',median(data_a, 'omitnan'),MS_SEM(data_a),median(data_b, 'omitnan'),MS_SEM(data_b))
+
+
+        elseif contains(stats, 'signrank')
+            if p(1) < 0.05
+                fprintf('<strong>%s</strong> - W = <strong>%.2f</strong>, p = <strong>%.5f</strong> ',stats, stats_out.stats.signedrank, p)
+            else
+                fprintf('<strong>%s</strong> - W = %.2f, p = %.5f ',stats,stats_out.stats.signedrank, p)
+            end
+
+            fprintf('| cliff = %.2f \n', eff_s.Effect);
+            fprintf('Group A (%.2f +/- %.2f)  Vs Group B (%.2f +/- %.2f) \n\n',median(data_a, 'omitnan'),MS_SEM(data_a),median(data_b, 'omitnan'),MS_SEM(data_b))
+
+
+        end
+
+
+    elseif length(grps) == 3
         data_a = data_in(group_idx == grps(1)); 
         data_b = data_in(group_idx == grps(2)); 
         data_c = data_in(group_idx == grps(3)); 

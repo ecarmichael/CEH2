@@ -52,8 +52,8 @@ if isempty(map_out)  % only plot the stems
 else   % switch to plotting with the
     
     n = ceil(size(A_cells,1)/3);
-    m = 8;
-    l = 4;
+    m = 9;
+    l = 3;
     c_ii = 0;
     f_n = 0;
     s_plot_max = reshape(1:(l*m), m, l)';
@@ -74,7 +74,7 @@ else   % switch to plotting with the
         stem(A_temp(:,ii), 'color', [.8 .8 .8 .2])
         stem(A_cells{ii}, A_temp(A_cells{ii},ii), 'color', c_ord(ii,:), 'MarkerFaceColor', c_ord(ii,:))
         view(90,90)
-        
+        axis square
         
         ylim([-0.1 0.5])
         xlabel({'cell ID' ; [num2str(length(A_cells{ii})) ' members']})
@@ -94,7 +94,7 @@ else   % switch to plotting with the
         
         % plot the position and trajectory of the animal at the time of the
         % assembly
-        subplot(l,m,[s_idx+3])
+        subplot(l,m,[s_idx+3 s_idx+4])
         cla
         hold on
         for ip = 1:length(A_loc{ii}.loc)
@@ -109,8 +109,7 @@ else   % switch to plotting with the
         plot(0, median(A_loc{ii}.loc), 's','color','k', 'markersize', 20 )
         ylabel('position on track (cm)')
         
-        
-        subplot(l,m,s_idx+4)
+        subplot(l,m,s_idx+5)
         cla
         hold on
         [N, edges] = histcounts(A_loc{ii}.loc, length(map_out{ii}.bins(1):5:map_out{ii}.bins(end)),'Normalization', 'probability' );
@@ -121,7 +120,7 @@ else   % switch to plotting with the
         xlim([map_out{ii}.bins(1) map_out{ii}.bins(end)])
         xlabel('location')
         
-        subplot(l,m,s_idx+5)
+        subplot(l,m,s_idx+6)
         cla
         hold on
         [N_C, edges] = histcounts(map_out{ii}.cent*map_out{ii}.bin_size, length(map_out{ii}.bins(1):5:map_out{ii}.bins(end)));
@@ -134,8 +133,7 @@ else   % switch to plotting with the
         view(90, 90)
         legend('Centroid', 'Location', 'northeast', 'Box', 'off')
         
-        
-        subplot(l,m,[s_idx+6 s_idx+7])
+        subplot(l,m,[s_idx+7 s_idx+8])
         
         % sort them based on the centroids
         [~, sort_idx] = sort(map_out{ii}.cent);
@@ -150,20 +148,21 @@ else   % switch to plotting with the
         xlim([.5 size(map_out{ii}.map,1)+.5])
         colormap(parula(64))
         title(['Z var Peak: ' num2str(round(map_out{ii}.peak_z,2)) '| Cent: ' num2str(round(map_out{ii}.cent_z,2))])
-        
+        axis square
+
         if   c_ii+1 > l
             
             subplot(l,m,[s_idx s_idx+1]);   ylabel('weight')
             
             subplot(l,m,s_idx+2); xlabel('ICA weight');
             
-            subplot(l,m,s_idx+3);     xlabel('time from ReAct (s)')
+            subplot(l,m,[s_idx+3 s_idx+4]);     xlabel('time from ReAct (s)')
             
-            subplot(l,m,s_idx+4);     ylabel('activation(s)')
+            subplot(l,m,s_idx+5);     ylabel('activation(s)')
             
-            subplot(l,m,s_idx+5);     ylabel('Mean place map')
+            subplot(l,m,s_idx+6);     ylabel('Mean place map')
             
-            subplot(l,m,[s_idx+6 s_idx+7]); xlabel('place cell ID')
+            subplot(l,m,[s_idx+7 s_idx+8]); xlabel('place cell ID')
             
             
             if ~isempty(fig_dir)
@@ -174,7 +173,7 @@ else   % switch to plotting with the
                 
                 set(gcf,'Units','Inches');
                 pos = get(gcf,'Position');
-                set(gcf,'PaperPositionMode','Auto','PaperUnits','Inches','PaperSize',[pos(3), pos(4)])
+                set(gcf,'PaperPositionMode','Auto','PaperUnits','Inches','PaperSize',[14    8],'position', [1 7 14 8 ])
                 
                 print(gcf,  [fig_dir filesep info.subject '_' info.session '_Wake_A_summery_' num2str(f_n+1) '_' strrep(num2str(info.bin), '.', 'p') 's_bin.pdf'], '-dpdf','-r0')
                 

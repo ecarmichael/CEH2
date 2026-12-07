@@ -49,7 +49,7 @@ j_ord = jet(100); % set the set
 hold on
 % set(gca, 'YDir','reverse'); % flip y axis order
 xlim([tvec(1) tvec(end)]);
-ylim([1, nChan+1])
+% ylim([1, nChan+1])
 
 for iC = nChan:-1:1
 %     keepIndex = ~isnan(data_in(iC,:)+iC);
