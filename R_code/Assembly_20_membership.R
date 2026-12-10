@@ -41,7 +41,7 @@ library(ARTool)
 asmbly_tble$sess <- as.factor(asmbly_tble$sess)
 asmbly_tble$j20 <- as.factor(asmbly_tble$j20)
 
-model_art <- art(Member ~ j20 * sess, data = asmbly_tble)
+model_art <- art(NonMember ~ j20 * sess, data = asmbly_tble)
 
 summary(model_art)
 
