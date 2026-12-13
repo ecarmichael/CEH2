@@ -338,17 +338,6 @@ all_p_diff_mem = [];  all_p_diff_n_mem = [];
 all_p_diff_mem_open = []; all_p_diff_mem_close = [];
 all_p_diff_n_mem_open = []; all_p_diff_n_mem_close = [];
 
-% % pre vs wake
-% all_p_wake_diff_mem = [];  all_p_wake_diff_n_mem = [];
-% all_p_wake_diff_mem_open = []; all_p_wake_diff_mem_close = [];
-% all_p_wake_diff_n_mem_open = []; all_p_wake_diff_n_mem_close = [];
-%
-% % wake vs post
-% all_p_wp_diff_mem = [];  all_p_wp_diff_n_mem = [];
-% all_p_wp_diff_mem_open = []; all_p_wp_diff_mem_close = [];
-% all_p_wp_diff_n_mem_open = []; all_p_wp_diff_n_mem_close = [];
-
-% for the centroid bias
 
 % for the overall correlation. 
 all_str = []; all_p_diff = []; all_mem = []; all_str_sess = [];
@@ -366,7 +355,7 @@ for iA = 1:length(A_out) % loop over sessions
 
         % get the relative changes in participation (cell x cell0 in each assembly.
         p_diff_in = []; p_diff_out = []; A_cent = NaN(size(p)); A_cent_loc = [];
-        for ii =length(p):-1:1
+        for ii =1:length(p)
             if isempty(p_pre{ii}) || isempty(p_post{ii})
                 A_out{iA}{iB}.p_diff_mem(ii) = nan;
                 A_out{iA}{iB}.p_diff_n_mem(ii) = nan;
@@ -380,9 +369,9 @@ for iA = 1:length(A_out) % loop over sessions
 
 
                 % get the member strength and p diff for scatter
-                all_str(:,end+1) = p_post{ii}.z_weight; 
+                all_str(:,end+1) = p{ii}.z_weight; 
                 all_p_diff(:,end+1) = p_diff_in{ii}; 
-                all_mem(:, end+1) = logical(p_post{ii}.mem_idx); 
+                all_mem(:, end+1) = logical(p{ii}.mem_idx); 
                 all_str_sess(:, end+1) = repmat(iA, 256,1); 
 
                 % get the weighted centroid of the assembly.
@@ -418,35 +407,6 @@ for iA = 1:length(A_out) % loop over sessions
                 A_out{iA}{iB}.p_diff_n_mem_close(ii) = mean(p_diff_in{ii}(~p_post{ii}.mem_idx & ~cent_idx), 'omitmissing');
 
 
-                % same but for pre vs task;
-                % p_wake_diff_in{ii} = ((p{ii}.in_A./p{ii}.out_A) ./ (p_pre{ii}.in_A./p_pre{ii}.out_A));
-                % p_wake_diff_in{ii}(isinf(p_wake_diff_in{ii})) =nan;
-                % % p_diff_out{ii} = (p_post{ii}.out_A - p_pre{ii}.out_A);
-
-                % A_out{iA}{iB}.p_wake_diff_mem(ii) = mean(p_wake_diff_in{ii}(p_pre{ii}.mem_idx), 'omitmissing');
-                % A_out{iA}{iB}.p_wake_diff_n_mem(ii) = mean(p_wake_diff_in{ii}(~p_pre{ii}.mem_idx), 'omitmissing');
-
-                % A_out{iA}{iB}.p_wake_diff_mem_open(ii) = mean(p_wake_diff_in{ii}(p_pre{ii}.mem_idx & cent_idx), 'omitmissing');
-                % A_out{iA}{iB}.p_wake_diff_n_mem_open(ii) = mean(p_wake_diff_in{ii}(~p_pre{ii}.mem_idx & cent_idx), 'omitmissing');
-                %
-                % A_out{iA}{iB}.p_wake_diff_mem_close(ii) = mean(p_wake_diff_in{ii}(p_pre{ii}.mem_idx & ~cent_idx), 'omitmissing');
-                % A_out{iA}{iB}.p_wake_diff_n_mem_close(ii) = mean(p_wake_diff_in{ii}(~p_pre{ii}.mem_idx & ~cent_idx), 'omitmissing');
-                %
-
-                % same but for post vs task;
-                % p_wp_diff_in{ii} = ((p_post{ii}.in_A./p{ii}.out_A) ./ (p{ii}.in_A./p{ii}.out_A));
-                % p_wp_diff_in{ii}(isinf(p_wp_diff_in{ii})) =nan;
-                % % p_diff_out{ii} = (p_post{ii}.out_A - p_pre{ii}.out_A);
-                % A_out{iA}{iB}.p_wp_diff_mem(ii) = mean(p_wp_diff_in{ii}(p_pre{ii}.mem_idx), 'omitmissing');
-                % A_out{iA}{iB}.p_wp_diff_n_mem(ii) = mean(p_wp_diff_in{ii}(~p_pre{ii}.mem_idx), 'omitmissing');
-
-                % A_out{iA}{iB}.p_wp_diff_mem_open(ii) = mean(p_wp_diff_in{ii}(p_pre{ii}.mem_idx & cent_idx), 'omitmissing');
-                % A_out{iA}{iB}.p_wp_diff_n_mem_open(ii) = mean(p_wp_diff_in{ii}(~p_pre{ii}.mem_idx & cent_idx), 'omitmissing');
-                %
-                % A_out{iA}{iB}.p_wp_diff_mem_close(ii) = mean(p_wp_diff_in{ii}(p_pre{ii}.mem_idx & ~cent_idx), 'omitmissing');
-                % A_out{iA}{iB}.p_wp_diff_n_mem_close(ii) = mean(p_wp_diff_in{ii}(~p_pre{ii}.mem_idx & ~cent_idx), 'omitmissing');
-                %
-
             end
         end
 
@@ -456,12 +416,6 @@ for iA = 1:length(A_out) % loop over sessions
         all_p_diff_mem = [all_p_diff_mem, A_out{iA}{iB}.p_diff_mem];
         all_p_diff_n_mem = [all_p_diff_n_mem, A_out{iA}{iB}.p_diff_n_mem];
 
-        % all_p_wake_diff_mem = [all_p_wake_diff_mem, A_out{iA}{iB}.p_wake_diff_mem];
-        % all_p_wake_diff_n_mem = [all_p_wake_diff_n_mem, A_out{iA}{iB}.p_wake_diff_n_mem];
-        %
-        % all_p_wp_diff_mem = [all_p_wp_diff_mem, A_out{iA}{iB}.p_wp_diff_mem];
-        % all_p_wp_diff_n_mem = [all_p_wp_diff_n_mem, A_out{iA}{iB}.p_wp_diff_n_mem];
-
 
         % % open
         % all_p_diff_mem_open = [all_p_diff_mem_open, A_out{iA}{iB}.p_diff_mem_open];
@@ -470,12 +424,6 @@ for iA = 1:length(A_out) % loop over sessions
         all_p_diff_mem_open = [all_p_diff_mem_open, A_out{iA}{iB}.p_diff_mem(A_cent == 1)];
         all_p_diff_n_mem_open = [all_p_diff_n_mem_open, A_out{iA}{iB}.p_diff_n_mem(A_cent == 1)];
 
-        % all_p_wake_diff_mem_open = [all_p_wake_diff_mem_open, A_out{iA}{iB}.p_wake_diff_mem_open];
-        % all_p_wake_diff_n_mem_open = [all_p_wake_diff_n_mem_open, A_out{iA}{iB}.p_wake_diff_n_mem_open];
-        %
-        % all_p_wp_diff_mem_open = [all_p_wp_diff_mem_open, A_out{iA}{iB}.p_wp_diff_mem_open];
-        % all_p_wp_diff_n_mem_open = [all_p_wp_diff_n_mem_open, A_out{iA}{iB}.p_wp_diff_n_mem_open];
-
 
         % % close
         % all_p_diff_mem_close = [all_p_diff_mem_close, A_out{iA}{iB}.p_diff_mem_close];
@@ -483,16 +431,19 @@ for iA = 1:length(A_out) % loop over sessions
 
         all_p_diff_mem_close = [all_p_diff_mem_close, A_out{iA}{iB}.p_diff_mem(A_cent == 1)];
         all_p_diff_n_mem_close = [all_p_diff_n_mem_close, A_out{iA}{iB}.p_diff_mem(A_cent == 0)];
-        % all_p_wake_diff_mem_close = [all_p_wake_diff_mem_close, A_out{iA}{iB}.p_wake_diff_mem_close];
-        % all_p_wake_diff_n_mem_close = [all_p_wake_diff_n_mem_close, A_out{iA}{iB}.p_wake_diff_n_mem_close];
-        %
-        % all_p_wp_diff_mem_close = [all_p_wp_diff_mem_close, A_out{iA}{iB}.p_wp_diff_mem_close];
-        % all_p_wp_diff_n_mem_close = [all_p_wp_diff_n_mem_close, A_out{iA}{iB}.p_wp_diff_n_mem_close];
 
         fprintf('Cent: %.0d | %.0d S \n', length(A_cent), length(repmat(iA, size(A_out{iA}{iB}.p_diff_mem))))
         sess_id = [sess_id, repmat(iA, size(A_out{iA}{iB}.p_diff_mem))];
         all_cent = [all_cent, A_cent];
         all_cent_loc = [all_cent_loc, A_cent_loc];
+
+        % figure(500+iA)
+        % hold on
+        % A_c_temp = A_cent(~isnan(A_cent)); 
+        % A_c_loc_temp = A_cent_loc(~isnan(A_cent)); 
+        % 
+        % histogram(A_c_loc_temp(logical(A_c_temp)), 0:5:100)
+        % histogram(A_c_loc_temp(logical(~A_c_temp)), 0:5:100)
 
     end
 end
@@ -511,7 +462,11 @@ p_a_idx = ismember(sess_id, a_idx);
 p_af_idx = ismember(sess_id, af_idx);
 p_hats_idx = ismember(sess_id, aswitch_idx);
 
-p_cent_idx = all_cent ==1; 
+% all_cent(isnan(all_cent)) = []; 
+% all_cent_loc(isnan(all_cent)) = []; 
+
+p_open_idx = (all_cent == 1 & ~isnan(all_cent)) ==1; 
+p_close_idx = (all_cent == 0 & ~isnan(all_cent)) ==1; 
 
 
 %% Fig 1002 plot the HAT member participation
@@ -529,7 +484,7 @@ fprintf('<strong>diff participation members (%s): Fam Anx</strong>\n', part_meth
 data1 = all_p_diff_mem(p_f_idx);
 data2 = all_p_diff_mem(p_a_idx);
 
-[h, eb, sc] = MS_bar_w_err(data1, data2, [f_ord(5,:); f_ord(1,:)],1, 'ttest2', 1:2);
+[h, eb, sc] = MS_bar_w_err(data1, data2, [f_ord(5,:); f_ord(1,:)],1, 'ranksum', 1:2);
 % [h, eb, sc] = MS_bar_w_err3(data1, data2, data3, [f_ord(2,:);f_ord(5,:); f_ord(1,:)],1, 'anova1', 1:3);
 % [h, p, stats] = MS_rain_plot([data1, data2, data3],[zeros(size(data1)), ones(size(data2)), ones(size(data2))+1], [f_ord(2,:); hex2rgb('#808080'); 1 0 0],'anova1', 1:3, 'wiskers');
 eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
@@ -555,7 +510,7 @@ fprintf('<strong>diff participation non-members(%s): Fam Anx</strong>\n', part_m
 data1 = all_p_diff_n_mem(p_f_idx);
 data2 = all_p_diff_n_mem(p_a_idx);
 
-[h, eb, sc] = MS_bar_w_err(data1, data2, [f_ord(5,:); f_ord(1,:)],1, 'ttest2', 1:2);
+[h, eb, sc] = MS_bar_w_err(data1, data2, [f_ord(5,:); f_ord(1,:)],1, 'ranksum', 1:2);
 % [h, eb, sc] = MS_bar_w_err3(data1, data2, data3, [f_ord(2,:);f_ord(5,:); f_ord(1,:)],1, 'anova1', 1:3);
 % MS_bar_w_err3(Pre_n_Asmbly(~anx_idx, 1)', wake_n_Asmbly(~anx_idx, 1)',Post_n_Asmbly(~anx_idx, 1)', [f_ord(4,:);f_ord(2,:); f_ord(5,:)],1, 'anova1', 1:3);
 eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
@@ -583,7 +538,7 @@ fprintf('<strong>Post/Pre diff participation members(%s): Nov Fam </strong>\n', 
 data1 = all_p_diff_mem(p_n_idx);
 data2 = all_p_diff_mem(p_f_idx);
 
-[h, eb, sc] = MS_bar_w_err(data1, data2, [f_ord(2,:);f_ord(5,:)],1, 'ttest2', 1:2);
+[h, eb, sc] = MS_bar_w_err(data1, data2, [f_ord(2,:);f_ord(5,:)],1, 'ranksum', 1:2);
 % [h, p, stats] = MS_rain_plot([data1, data2],[zeros(size(data1)), ones(size(data2))], [f_ord(2,:); hex2rgb('#808080')],'ttest2', 1:2, 'wiskers');
 eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
 h.LineWidth = .8; h.EdgeColor = "none";
@@ -609,7 +564,7 @@ fprintf('<strong>Post/Prediff participation non-members(%s): Nov Fam</strong>\n'
 data1 = all_p_diff_n_mem(p_n_idx);
 data2 = all_p_diff_n_mem(p_f_idx);
 
-[h, eb, sc] = MS_bar_w_err(data1, data2, [f_ord(2,:);f_ord(5,:)],1, 'ttest2', 1:2);
+[h, eb, sc] = MS_bar_w_err(data1, data2, [f_ord(2,:);f_ord(5,:)],1, 'ranksum', 1:2);
 % [h, p, stats] = MS_rain_plot([data1, data2],[zeros(size(data1)), ones(size(data2))], [f_ord(2,:); hex2rgb('#808080')],'ttest2', 1:2, 'wiskers');
 eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
 h.LineWidth = .8; h.EdgeColor = "none";
@@ -760,16 +715,16 @@ fprintf('<strong>diff participation members (%s) Open vs closed</strong>\n', par
 % % data3 = all_p_diff_mem_open(p_a_idx);
 %
 % % fam anx data to scale the log plot properly.
-data1 = all_p_diff_mem_open(p_a_idx & p_cent_idx);
-data2 = all_p_diff_mem_close(p_a_idx& p_cent_idx);
+data1 = all_p_diff_mem(p_a_idx & p_close_idx);
+data2 = all_p_diff_mem(p_a_idx& p_open_idx);
 % [h, eb, sc] = MS_bar_w_err(data1, data2, [hex2rgb('#808080');f_ord(1,:)],1, 'ttest2', 1:2);
 
 % actual data
 % data1 = all_p_diff_mem(p_a_idx & all_cent == 0);
 % data2 = all_p_diff_mem(p_a_idx & all_cent == 1);
-[h, eb, sc] = MS_bar_w_err(data1, data2, [hex2rgb('#808080');f_ord(1,:)],1, 'ttest2', 3:4);
+[h, eb, sc] = MS_bar_w_err(data1, data2, [hex2rgb('#808080');f_ord(1,:)],1, 'ranksum', 3:4);
 eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
-h.LineWidth = 1; h.FaceColor = "none";
+h.LineWidth = 1; %h.FaceColor = "none";
 sc{1}.SizeData = 5; sc{2}.SizeData = 5;
 sc{1}.MarkerFaceColor = hex2rgb('#808080'); sc{2}.MarkerFaceColor = f_ord(1,:);
 sc{1}.MarkerEdgeColor = 'none'; sc{2}.MarkerEdgeColor = 'none';
@@ -787,16 +742,16 @@ subplot(2,4,8)
 fprintf('<strong>diff participation non-members (%s) Open vs closed</strong>\n', part_method)
 
 % fam vs anx for scaling
-data1 = all_p_diff_n_mem_open(p_a_idx);
-data2 = all_p_diff_n_mem_close(p_a_idx);
+data1 = all_p_diff_n_mem(p_a_idx & p_open_idx);
+data2 = all_p_diff_n_mem(p_a_idx & p_open_idx);
 % [h, eb, sc] = MS_bar_w_err(data1, data2, [hex2rgb('#808080');f_ord(1,:)],1, 'ttest2', 1:2);
 
 % real data
 % data1 = all_p_diff_n_mem(p_a_idx & all_cent == 0);
 % data2 = all_p_diff_n_mem(p_a_idx & all_cent == 1);
-[h, eb, sc] = MS_bar_w_err(data1, data2, [hex2rgb('#808080');f_ord(1,:)],1, 'ttest2', 3:4);
+[h, eb, sc] = MS_bar_w_err(data1, data2, [hex2rgb('#808080');f_ord(1,:)],1, 'ranksum', 3:4);
 eb.LineWidth = 1; eb.CapSize = 6; %eb.Color = 'k'; eb.LineStyle = "--"; eb
-h.LineWidth = 1; h.FaceColor = "none";
+h.LineWidth = 1; %h.FaceColor = "none";
 sc{1}.SizeData = 5; sc{2}.SizeData = 5;
 sc{1}.MarkerFaceColor = hex2rgb('#808080'); sc{2}.MarkerFaceColor = f_ord(1,:);
 sc{1}.MarkerEdgeColor = 'none'; sc{2}.MarkerEdgeColor = 'none';
