@@ -72,7 +72,7 @@ f_list = dir('*data*');
 
 A_out = []; P_out = [];
 session = []; novel_idx = []; anx_idx = []; HS_idx = [];
-method = 'binary';
+method = 'grosmark';
 
 for ii = 1:length(f_list)
     session{ii} = f_list(ii).name;
@@ -135,7 +135,7 @@ H5_idx = ~novel_idx & anx_idx & ~HS_idx;
 A_all = A_out;
 A_out = A_out(1:11);
 % % if ~isempty(A_out)
-% %     save(['C:\Users\ecarm\Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\A_out_' method '.mat'], 'A_out')
+%     save(['C:\Users\ecar\Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\A_out_' method '.mat'], 'B_out')
 % % end
 % % if ~isempty(P_out)
 % save([main_dir  strrep('Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\B_out_', '\', filesep) method '.mat'], 'B_out')
@@ -143,7 +143,8 @@ A_out = A_out(1:11);
 
 %% %%%%%%%%%%%%%%%  load data that has been processed. %%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-method = 'binary';
+% method = 'binary';
+method = 'grosmark';
 
 load([main_dir  strrep('Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\B_out_', '\', filesep) method '.mat'], 'B_out')
 
@@ -303,9 +304,9 @@ fr_idx = [];
 for iA = length(A_out):-1:1 % loop over sessions
     for iB = length(A_out{iA}):-1:1 % loop over window sizes [not typically used]
 
-        pre_fr(iA,:) = mean(A_out{iA}{1}.REM_Pre_data);%./(A_out{1}{1}.REM_Pre_tvec(end)-A_out{1}{1}.REM_Pre_tvec(1)); 
-        wake_fr(iA,:) = mean(A_out{iA}{1}.wake_data);%./(A_out{1}{1}.wake_tvec(end)-A_out{1}{1}.wake_tvec(1)); 
-        post_fr(iA,:) = mean(A_out{iA}{1}.REM_Post_data);%./(A_out{1}{1}.REM_Post_tvec(end)-A_out{1}{1}.REM_Post_tvec(1)); 
+        pre_fr(iA,:) = sum(A_out{iA}{1}.REM_Pre_data)./(length(A_out{iA}{1}.REM_Pre_data)/ A_out{iA}{iB}.info.ms_fs); 
+        wake_fr(iA,:) = sum(A_out{iA}{1}.wake_data)./(length(A_out{iA}{1}.wake_data)/ A_out{iA}{iB}.info.ms_fs); 
+        post_fr(iA,:) = sum(A_out{iA}{1}.REM_Post_data)./(length(A_out{iA}{1}.REM_Post_data)/ A_out{iA}{iB}.info.ms_fs);
         
         if strcmp(A_out{iA}{1}.info.session, 'LTD1')
             fr_idx(iA) = 1;

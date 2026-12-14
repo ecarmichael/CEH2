@@ -90,28 +90,31 @@ else   % switch to plotting with the
         
         scatter(A_temp(A_cells{ii},ii),map_out{ii}.MI,35,c_ord(ii,:))
         scatter(A_temp(A_cells{ii}(P_idx),ii),map_out{ii}.MI(P_idx),35,c_ord(ii,:), 'filled')
-        ylabel('MI'); xlim([0 0.4]);
+        ylabel('MI'); xlim([0 0.6]);
         
         % plot the position and trajectory of the animal at the time of the
         % assembly
         subplot(l,m,[s_idx+3 s_idx+4])
         cla
         hold on
+        if isfield(A_loc{ii}, 'loc')
         for ip = 1:length(A_loc{ii}.loc)
-            
             plot(A_loc{ii}.win_time , A_loc{ii}.loc_mat(ip,:), 'color',[c_ord(ii,:) .5], 'linewidth',  3*(A_loc{ii}.peak_val(ip)./max(A_loc{ii}.peak_val)))
         end
-        
         
         %         plot((-win:win)/mode(diff(behav.time)), median(this_pos), 'color',[c_ord(ii,:) 1], 'linewidth', 3)
         xlim([A_loc{ii}.win_time(1) A_loc{ii}.win_time(end)]);
         %         set(gca, 'color', 'k')
         plot(0, median(A_loc{ii}.loc), 's','color','k', 'markersize', 20 )
+        end
+
         ylabel('position on track (cm)')
         
         subplot(l,m,s_idx+5)
         cla
         hold on
+        if isfield(A_loc{ii}, 'loc')
+
         [N, edges] = histcounts(A_loc{ii}.loc, length(map_out{ii}.bins(1):5:map_out{ii}.bins(end)),'Normalization', 'probability' );
         bar(edges(1:end-1)+mode(diff(edges))/2, N, 'facecolor',[.5 .5 .5], 'faceAlpha', 1, 'EdgeAlpha', 0)
         
@@ -119,6 +122,7 @@ else   % switch to plotting with the
         set(gca,  'xdir', 'reverse'); %'YTick',[0 1], 'yticklabel', {'0' 'max'},
         xlim([map_out{ii}.bins(1) map_out{ii}.bins(end)])
         xlabel('location')
+        end
         
         subplot(l,m,s_idx+6)
         cla

@@ -69,7 +69,7 @@ if ~isempty(nNeurons)
     S_neurons = S_neurons(1:nNeurons); 
 end
 
-%% remove questionable cells
+%% remove  cells
 
 ms_trk = ms;
 rm_idx = 1:ms_trk.numNeurons; 

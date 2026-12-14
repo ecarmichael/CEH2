@@ -26,8 +26,9 @@ win = floor(win_in * mode(diff(behav.time)));
 %%
 for ii = size(P_proj,1):-1:1
     
-    [p_val, p_idx] = findpeaks(P_proj(ii,:),'MinPeakHeight', thresh ,'MinPeakDistance', min_dist);
+    [p_val, p_idx] = findpeaks([0 P_proj(ii,:)],'MinPeakHeight', thresh ,'MinPeakDistance', min_dist);
     
+    p_idx = p_idx - 1; % remove zero pad
     out{ii} = [];
     for ip = 1:length(p_idx)
         this_idx = nearest_idx(wake_tvec(p_idx(ip)), behav.time/1000);
