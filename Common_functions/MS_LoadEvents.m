@@ -32,9 +32,12 @@ end
 %% load using NLX mex file. 
 
 
-
+if ~isunix
 [EVTimeStamps, EventIDs, ~, EVExtras, EventStrings, EVHeader] = Nlx2MatEV(e_dir.name,[1 1 1 1 1],1,1,[]);
+else
+    [EVTimeStamps, EventIDs, ~, EVExtras, EventStrings, EVHeader] = Nlx2MatEV_v3(e_dir.name,[1 1 1 1 1],1,1,[]);
 
+end
 %% pull out the unique events
 
 eventList = unique(EventStrings);

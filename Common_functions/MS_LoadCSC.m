@@ -30,6 +30,7 @@ cfg_def.VoltageConvFactor = 1; % 1 means output in volts, 1000 in mV, 10^6 in uV
 cfg_def.decimateByFactor = []; % how much would you like to
 cfg_def.desired_sampling_frequency = [];  % put in what you want the final FS to be.  Commonly 2kHz
 cfg_def.verbose = 1;
+cfg_def.all_uneven = 0; 
 
 mfun = mfilename;
 cfg = ProcessConfig(cfg_def,cfg_in,mfun); % this takes fields from cfg_in and puts them into cfg
@@ -97,7 +98,7 @@ for iF = 1:nFiles
         [Timestamps, ~, SampleFrequencies, NumberOfValidSamples, Samples, Header] = Nlx2MatCSC(fname, [1 1 1 1 1], 1, 1, []);
     else
     try 
-        [Timestamps, ~, SampleFrequencies, NumberOfValidSamples, Samples, Header] = Nlx2MatCSC(fname, [1 1 1 1 1], 1, 1, []);
+        [Timestamps, ~, SampleFrequencies, NumberOfValidSamples, Samples, Header] = Nlx2MatCSC_v3(fname, [1 1 1 1 1], 1, 1, []);
     
     catch ME
         fprintf('<strong>%s</strong>: skipping empty file %s...\n',mfilename, fname)
@@ -217,10 +218,12 @@ for iF = 1:nFiles
     
         % check if the data is the same length for each channel. EC moved
         % this so that it can actually decimate. 
+        if cfg.all_uneven == 0
     if iF > 1 && length(data) ~= length(csc_tsd.data(end,:))
         message = 'Data lengths differ across channels.';
         error(message);
     end
+        end
     
     
     % done, add to tsd
