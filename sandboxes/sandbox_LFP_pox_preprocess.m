@@ -23,7 +23,7 @@ for ii = 1:length(sess_list)
 
         parts = strsplit(sess_list(ii).name, '_');
         sub = parts{1};
-        sess = sess_list(ii).name(length(parts{1})+2:end);
+        sess = strrep(sess_list(ii).name(length(parts{1})+2:end), '-', '_');
 
 
         % split based on cohort
