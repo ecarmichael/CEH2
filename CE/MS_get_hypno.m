@@ -73,9 +73,15 @@ cord = linspecer(5);
 sat_idx = false(1, length(csc.data));%(abs(csc.data) >= prctile(abs(csc.data), 90));% | (csc.data <= prctile(csc.data, 5));
 
 if ~isempty(wake_idx)
+
+    if size(wake_idx,2) > 1
     for ii = 1:size(wake_idx,1)
         sat_idx(wake_idx(ii, 1):wake_idx(ii, 2)) = 1;
     end
+    else
+        sat_idx = wake_idx'; 
+    end
+
 end
 
 
@@ -139,7 +145,7 @@ labels = {'Wake','Quite', 'SWS', 'REM'};
 %% smooth things out to avoid jumps.
 
 % wake
-wake_tsd = tsd(csc.tvec, (hypno_init == 1)', 'wake');
+wake_tsd = tsd(csc.tvec, double((hypno_init == 1))', 'wake');
 
 wake_cfg.threshold = 0;
 wake_cfg.dcn = '>';
@@ -149,7 +155,7 @@ wake_iv = TSDtoIV(wake_cfg, wake_tsd);
 
 
 % q_wake
-qwake_tsd = tsd(csc.tvec, (hypno_init == 1)', 'q_wake');
+qwake_tsd = tsd(csc.tvec, double(hypno_init == 1)', 'q_wake');
 
 qwake_cfg.threshold = 0;
 qwake_cfg.dcn = '>';
@@ -161,15 +167,15 @@ qwake_iv = TSDtoIV(qwake_cfg, qwake_tsd);
 
 qwake_iv = DifferenceIV([], qwake_iv, wake_iv); 
 
-REM_tsd = tsd(csc.tvec, (hypno_init == 3)', 'REM');
+REM_tsd = tsd(csc.tvec, double(hypno_init == 3)', 'REM');
 
 rem_cfg.threshold = 0;
 rem_cfg.dcn = '>';
 rem_cfg.minlen = 10;
-rem_cfg.merge_thr = 5;
+rem_cfg.merge_thr = 20;
 REM_iv = TSDtoIV(rem_cfg, REM_tsd);
 
-SWS_tsd = tsd(csc.tvec, (hypno_init == 2)', 'SWS');
+SWS_tsd = tsd(csc.tvec, double(hypno_init == 2)', 'SWS');
 
 sws_cfg.threshold = 0;
 sws_cfg.dcn = '>';
@@ -228,7 +234,7 @@ plot((csc_plot.tvec - csc_plot.tvec(1)),  emg_plot'*1000,  'color', cord(2,:));
 
 ylim([min(emg_plot*1000), 3*max(emg_plot*1000)])
 yline(move_thresh*1000)
-set(gca, 'xtick', [])
+set(gca, 'xtick', [], 'yscale', 'log')
 ylabel('EMG voltage (mV)')
 
 % ylim([0 50])
@@ -283,7 +289,7 @@ linkaxes(ax, 'x')
 xlim([min((csc_plot.tvec - csc_plot.tvec(1))) max((csc_plot.tvec - csc_plot.tvec(1)))])
 
 % SetFigure([], gcf);
-maximize
+% maximize
 %% collect the values
 
 cfg_hypno = [];
