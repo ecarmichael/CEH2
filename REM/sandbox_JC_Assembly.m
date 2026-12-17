@@ -21,12 +21,19 @@ for iSub = 4:-1:1%length(sub_list):-1:1
             continue
         end
 
+      
         cd([data_dir filesep sub_list(iSub).name filesep sess_list(iS).name]);
 
 
         warning off
 
         this_file = strsplit(lower(sess_list(iS).name), 'pv');
+
+        if ~exist([ms_dir filesep 'pv' upper(this_file{2}) '_data.mat'], 'file') || ~exist('all_RawTraces_pre_REM.mat', 'file')
+            disp(['skipping '  upper(this_file{2})])
+            continue
+
+        else
 
         % load the ms and behav
         load([ms_dir filesep 'pv' upper(this_file{2}) '_data.mat'], 'ms', 'behav')
@@ -103,6 +110,7 @@ for iSub = 4:-1:1%length(sub_list):-1:1
         warning on
 
         clearvars -except iS iSub ms_dir sess_list sub_list data_dir inter_dir HAT_list LT_list
+        end
     end
 end
 % end
