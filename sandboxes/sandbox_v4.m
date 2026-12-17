@@ -4,16 +4,26 @@
 
 %% process a session
 
-ms_dir = 'C:\Users\ecar\Williams Lab Dropbox\Williams Lab Team Folder\Eric\TFC\JKA_HPC_05\customEntValHere\2025_04_22' ; 
-csc_dir = 'C:\Users\ecar\Williams Lab Dropbox\Williams Lab Team Folder\Eric\TFC\JKA_HPC_05\customEntValHere\JKA_05_07_2025_04_22_TFC1'; 
-HD_pre = 'C:\Users\ecar\Williams Lab Dropbox\Williams Lab Team Folder\Eric\TFC\JKA_HPC_05\customEntValHere\2025_04_22\10_11_58\My_V4_Miniscope'; 
-HD_wake = 'C:\Users\ecar\Williams Lab Dropbox\Williams Lab Team Folder\Eric\TFC\JKA_HPC_05\customEntValHere\2025_04_22\12_45_28\My_V4_Miniscope'; 
-HD_post = 'C:\Users\ecar\Williams Lab Dropbox\Williams Lab Team Folder\Eric\TFC\JKA_HPC_05\customEntValHere\2025_04_22\13_22_30\My_V4_Miniscope';
+ms_dir = '/Users/ecar/Williams Lab Dropbox/Williams Lab Team Folder/Eric/EC_HAT/Raw_Ca/1842/customEntValHere/2024_03_09' ; 
+csc_dir = '/Users/ecar/Williams Lab Dropbox/Williams Lab Team Folder/Eric/EC_HAT/1842/1842_2024_03_09_LTD5'; 
+% csc_dir = 'C:\Users\ecar\Williams Lab Dropbox\Williams Lab Team Folder\Eric\TFC\JKA_HPC_05\customEntValHere\JKA_05_07_2025_04_22_TFC1'; 
+HD_pre = '/Users/ecar/Williams Lab Dropbox/Williams Lab Team Folder/Eric/EC_HAT/Raw_Ca/1842/customEntValHere/2024_03_09/10_15_14/My_V4_Miniscope'; 
+HD_wake = '/Users/ecar/Williams Lab Dropbox/Williams Lab Team Folder/Eric/EC_HAT/Raw_Ca/1842/customEntValHere/2024_03_09/12_31_59/My_V4_Miniscope'; 
+HD_post = '/Users/ecar/Williams Lab Dropbox/Williams Lab Team Folder/Eric/EC_HAT/Raw_Ca/1842/customEntValHere/2024_03_09/12_46_03/My_V4_Miniscope';
 % get the NLX
 cd(csc_dir)
 evts = MS_LoadEvents(); 
+if length(evts.t{1}) ==3
+    pre_evts = restrict(evts, evts.t{1}(1), evts.t{2}(1));
+    wake_evts = restrict(evts, evts.t{1}(2), evts.t{2}(2));
+
+    post_evts = restrict(evts, evts.t{1}(3), evts.t{2}(3));
+else
     pre_evts = restrict(evts, evts.t{1}(1), evts.t{2}(1));
     post_evts = restrict(evts, evts.t{1}(2), evts.t{2}(2));
+
+end
+
 
 cfg_csc.desired_sampling_frequency = 2000; 
 csc = MS_LoadCSC(cfg_csc);
@@ -56,7 +66,7 @@ mov_csc = pre.csc;
 mov_csc.data = mov_interp'; 
 mov_csc.label = {'move'}; 
 mov_csc.cfg.hdr = mov_csc.cfg.hdr{1}; 
-[pre.hypno, ~, pre.mov] = MS_get_hypno_v4(MS_select_tsd(pre.csc, {'CSC1.ncs'}), mov_csc.data,[], 0.01); % mov_interp' > prctile(mov_interp, 70))
+[pre.hypno, ~, pre.mov] = MS_get_hypno_v4(MS_select_tsd(pre.csc, {'CSC7.ncs'}), mov_csc.data,[], 0.01); % mov_interp' > prctile(mov_interp, 70))
 
 
 vec = ms.timestamps(1):(ms.timestamps(1)+ms.timestamps(2));
@@ -70,6 +80,14 @@ wake.deconv = ms.deconv(vec,:);
 wake.denoise = ms.denoise(vec,:); 
 wake.HD = MS_Load_v4HD(HD_wake);
 wake.HD.tvec = wake.HD.tvec +ms.tvecs{2}(1); 
+if exist("wake_evts", 'var')
+    wake.nlx_ttl = sort([wake_evts.t{3} wake_evts.t{4}]); 
+    wake.nlx_t0 = wake.nlx_ttl(1); 
+    wake.csc = restrict(csc, wake.nlx_ttl(1),wake.nlx_ttl(end));
+    wake.csc.t0 = wake.csc.tvec(1); 
+    wake.nlx_ttl = wake.nlx_ttl - pre.nlx_t0; 
+    wake.csc.tvec = wake.csc.tvec - pre.csc.t0;
+end
 
 vec = (length(ms.time) - length(ms.tvecs{3}))+1:length(ms.time);
 post.t0 = ms.tvecs{3}(1); % get the time prime
@@ -96,7 +114,7 @@ mov_csc = post.csc;
 mov_csc.data = mov_interp'; 
 mov_csc.label = {'move'}; 
 mov_csc.cfg.hdr = mov_csc.cfg.hdr{1}; 
-[post.hypno, ~, post.mov] = MS_get_hypno_v4(MS_select_tsd(post.csc, {'CSC1.ncs'}), mov_csc.data,[], .010); % mov_interp' > prctile(mov_interp, 70))
+[post.hypno, ~, post.mov] = MS_get_hypno_v4(MS_select_tsd(post.csc, {'CSC7.ncs'}), mov_csc.data,[], .010); % mov_interp' > prctile(mov_interp, 70))
 
 
 
@@ -186,9 +204,20 @@ opts.threshold.number_of_permutations= 500;
 
 bin_s = [.5 1 1.5 2]; 
 
+if exist("behav", 'var')
+    behav.time = (behav.time*1000)+wake.time(1); 
+behav = MS_align_data(behav, wake); 
+
+mov_idx = behav.speed > 9; 
+
+else
+mov_idx = ones(size(wake.time)); 
+end
+
+%%
 for iB = 1:length(bin_s)
 
-[A_temp{iB}, A_proj{iB}, wake_data{iB}, wake_tvec{iB}, A_opts{iB},W_thresh{iB}, Shuff_struct{iB}] = MS_PCA_ICA_only(wake, ones(size(wake.time)), bin_s(iB),'binary', opts);
+[A_temp{iB}, A_proj{iB}, wake_data{iB}, wake_tvec{iB}, A_opts{iB},W_thresh{iB}, Shuff_struct{iB}] = MS_PCA_ICA_only(wake, mov_idx, bin_s(iB),'binary', opts);
 
 
 %%
@@ -242,7 +271,7 @@ cfg_ReAct.thresh = 99;
     A_out{iB}.REM_pre_tvec = REM_pre_tvec; 
     A_out{iB}.REM_pre_proj = REM_pre_proj{iB}; 
     A_out{iB}.REM_pre_stats = REM_pre_stats{iB}; 
-    A_out{iB}.REM_pre_shuff = REM_Pre_shuff{iB}; 
+    A_out{iB}.REM_pre_shuff = REM_pre_shuff{iB}; 
 
     A_out{iB}.REM_post_data = REM_post_data;
     A_out{iB}.REM_post_tvec = REM_post_tvec; 
@@ -254,7 +283,7 @@ cfg_ReAct.thresh = 99;
     A_out{iB}.SWS_pre_tvec = SWS_pre_tvec; 
     A_out{iB}.SWS_pre_proj = SWS_pre_proj{iB}; 
     A_out{iB}.SWS_pre_stats = SWS_pre_stats{iB}; 
-    A_out{iB}.SWS_pre_shuff = SWS_Pre_shuff{iB}; 
+    A_out{iB}.SWS_pre_shuff = SWS_pre_shuff{iB}; 
 
     A_out{iB}.SWS_post_data = SWS_post_data;
     A_out{iB}.SWS_post_tvec = SWS_post_tvec; 
@@ -263,12 +292,15 @@ cfg_ReAct.thresh = 99;
     A_out{iB}.SWS_post_shuff = SWS_post_shuff{iB}; 
 end
 
+%%
 data = []; 
 data.info = info;
 data.pre = pre; 
 data.wake = wake;
 data.post = post; 
-
+if exist('behav', 'var')
+    data.behav = behav;
+end
 %% save the intermediate files
 save([inter_dir filesep info.subject '_' info.session '.mat'], "A_out", "data")
 %% quick check
@@ -277,22 +309,24 @@ iB = 1
 figure(1001)
 clf
 ax = []
-ax(1) = subplot(4,2,[1 3 5]);
+ax(1) = subplot(4,3,[1 4 7]);
 imagesc(REM_pre_tvec{iB},1:size(REM_pre_data{iB},2), REM_pre_data{iB}')
-ax(2) = subplot(4,2,7);
+ax(2) = subplot(4,3,10);
 plot(REM_pre_tvec{iB}, REM_pre_proj{iB})
 ylim([0 100])
 yline(REM_pre_stats{iB}.R_thresh)
-
+xlim([REM_pre_tvec{iB}(1) REM_pre_tvec{iB}(end)])
 linkaxes(ax, 'x')
 
 
-ax2(1) = subplot(4,2,[2 4 6]);
+ax2(1) = subplot(4,3,[2 5 8]);
 imagesc(REM_post_tvec{iB},1:size(REM_post_data{iB},2), REM_post_data{iB}')
-ax2(2) = subplot(4,2,8);
+ax2(2) = subplot(4,3,11);
 plot(REM_post_tvec{iB}, REM_post_proj{iB})
 ylim([0 100])
 yline(REM_post_stats{iB}.R_thresh)
+xlim([REM_post_tvec{iB}(1) REM_post_tvec{iB}(end)])
+
 % set(gca, 'yscale', 'log')
 linkaxes(ax2, 'x')
 
@@ -326,3 +360,26 @@ for iB = 1:length(A_out)
 
 end
 
+
+subplot(4,3,3)
+
+MS_bar_w_err3(Pre_r_per_Asmbly{iB}', wake_r_per_Asmbly{iB}', Post_r_per_Asmbly{iB}', MS_linspecer(3), 1, 'anova2', 1:3, {'REM', 'wake', 'REM'});
+ylabel('Rate'); 
+
+subplot(4,3,6)
+
+MS_bar_w_err3(Pre_SWS_r_per_Asmbly{iB}', wake_r_per_Asmbly{iB}', Post_SWS_r_per_Asmbly{iB}', MS_linspecer(3), 1, 'anova2', 1:3, {'SWS', 'wake', 'SWS'});
+ylabel('Rate'); 
+
+
+subplot(4,3,9)
+
+MS_bar_w_err(Pre_SWS_r_per_Asmbly{iB}', Pre_r_per_Asmbly{iB}', MS_linspecer(2), 1, 'ttest2', 1:2);
+ylabel('Rate'); 
+set(gca, 'Xticklabel', {'SWS-Pre', 'REM-Pre'}, 'XTickLabelRotation', 45)
+
+subplot(4,3,12)
+
+MS_bar_w_err(Post_SWS_r_per_Asmbly{iB}', Post_r_per_Asmbly{iB}', MS_linspecer(2), 1, 'ttest2', 1:2);
+ylabel('Rate'); 
+set(gca, 'Xticklabel', {'SWS-Post', 'REM-Post'}, 'XTickLabelRotation', 45)
