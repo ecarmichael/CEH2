@@ -18,9 +18,10 @@ function [binarized_trace, filtered_trace,norm_trace,d1_trace] = extract_binary(
 % considered higher than noise
 
 %% Parameters
-[bFilt,aFilt] = butter(2,  2/(sampling_frequency/2), 'low');
+[bFilt,aFilt] = butter(12,  2/(sampling_frequency/2), 'low');
 
-filtered_trace = filtfilt(bFilt,aFilt,calcium_trace);
+detrendRaw = detrend(calcium_trace);
+filtered_trace = filtfilt(bFilt,aFilt,detrendRaw);
 norm_trace = filtered_trace./std(filtered_trace);
 d1_trace = diff(filtered_trace);
 d1_trace(end+1) = 0;

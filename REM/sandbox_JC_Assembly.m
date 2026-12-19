@@ -7,7 +7,7 @@ ms_dir = 'C:\Users\ecar\Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter'; %w
 cd(data_dir)
 sub_list = dir('pv*');
 
-for iSub = 4:-1:1%length(sub_list):-1:1
+for iSub = length(sub_list):-1:1
     cd([data_dir filesep sub_list(iSub).name]);
 
 
@@ -24,7 +24,6 @@ for iSub = 4:-1:1%length(sub_list):-1:1
       
         cd([data_dir filesep sub_list(iSub).name filesep sess_list(iS).name]);
 
-
         warning off
 
         this_file = strsplit(lower(sess_list(iS).name), 'pv');
@@ -32,11 +31,18 @@ for iSub = 4:-1:1%length(sub_list):-1:1
         if ~exist([ms_dir filesep 'pv' upper(this_file{2}) '_data.mat'], 'file') || ~exist('all_RawTraces_pre_REM.mat', 'file')
             disp(['skipping '  upper(this_file{2})])
             continue
-
         else
 
         % load the ms and behav
         load([ms_dir filesep 'pv' upper(this_file{2}) '_data.mat'], 'ms', 'behav')
+        
+
+        for ii = size(ms.RawTraces,2):-1:1
+            [ms.Binary(:,ii), ms.FiltTraces(:,ii)] = extract_binary(ms.RawTraces(:,ii), 30, 2);
+
+            [ms.denoise(:,ii),ms.deconv(:,ii)] = deconvolveCa(ms.FiltTraces(:,ii),...
+                'foopsi', 'ar2', 'smin', -2.5, 'optimize_pars', true, 'optimize_b', true);
+        end
 
 
         % REM data
@@ -45,17 +51,17 @@ for iSub = 4:-1:1%length(sub_list):-1:1
 
         % recompute the binary ad deconv from PRE Raw
         for ii = size(all_RawTraces_pre_REM,2):-1:1
-            [all_binary_REM(:,ii), all_detrendRaw_REM(:,ii)] = extract_binary([all_RawTraces_pre_REM(:,ii); all_RawTraces_post_REM(:,ii)], 33, 2);
+            [all_binary_REM(:,ii), all_FiltTraces_REM(:,ii)] = extract_binary([all_RawTraces_pre_REM(:,ii); all_RawTraces_post_REM(:,ii)], 30, 2);
 
-            [all_denoise_REM(:,ii),all_deconv_REM(:,ii)] = deconvolveCa(all_detrendRaw_REM(:,ii),...
+            [all_denoise_REM(:,ii),all_deconv_REM(:,ii)] = deconvolveCa(all_FiltTraces_REM(:,ii),...
                 'foopsi', 'ar2', 'smin', -2.5, 'optimize_pars', true, 'optimize_b', true);
         end
 
         all_binary_pre_REM = all_binary_REM(1:length(all_RawTraces_pre_REM),:);
         all_binary_post_REM = all_binary_REM(end-length(all_RawTraces_post_REM)+1:end,:);
 
-        all_detrendRaw_pre_REM = all_detrendRaw_REM(1:length(all_RawTraces_pre_REM),:);
-        all_detrendRaw_post_REM = all_detrendRaw_REM(end-length(all_RawTraces_post_REM)+1:end,:);
+        all_FiltTraces_pre_REM = all_FiltTraces_REM(1:length(all_RawTraces_pre_REM),:);
+        all_FiltTraces_post_REM = all_FiltTraces_REM(end-length(all_RawTraces_post_REM)+1:end,:);
 
         all_denoise_pre_REM = all_denoise_REM(1:length(all_RawTraces_pre_REM),:);
         all_denoise_post_REM = all_denoise_REM(end-length(all_RawTraces_post_REM)+1:end,:);
@@ -71,17 +77,17 @@ for iSub = 4:-1:1%length(sub_list):-1:1
 
         % recompute the binary ad deconv from PRE Raw
         for ii = size(all_RawTraces_pre_SW,2):-1:1
-            [all_binary_SW(:,ii), all_detrendRaw_SW(:,ii)] = extract_binary([all_RawTraces_pre_SW(:,ii); all_RawTraces_post_SW(:,ii)], 33, 2);
+            [all_binary_SW(:,ii), all_FiltTraces_SW(:,ii)] = extract_binary([all_RawTraces_pre_SW(:,ii); all_RawTraces_post_SW(:,ii)], 30, 2);
 
-            [all_denoise_SW(:,ii),all_deconv_SW(:,ii)] = deconvolveCa(all_detrendRaw_SW(:,ii),...
+            [all_denoise_SW(:,ii),all_deconv_SW(:,ii)] = deconvolveCa(all_FiltTraces_SW(:,ii),...
                 'foopsi', 'ar2', 'smin', -2.5, 'optimize_pars', true, 'optimize_b', true);
         end
 
         all_binary_pre_SW = all_binary_SW(1:length(all_RawTraces_pre_SW),:);
         all_binary_post_SW = all_binary_SW(end-length(all_RawTraces_post_SW)+1:end,:);
 
-        all_detrendRaw_pre_SW = all_detrendRaw_SW(1:length(all_RawTraces_pre_SW),:);
-        all_detrendRaw_post_SW = all_detrendRaw_SW(end-length(all_RawTraces_post_SW)+1:end,:);
+        all_FiltTraces_pre_SW = all_FiltTraces_SW(1:length(all_RawTraces_pre_SW),:);
+        all_FiltTraces_post_SW = all_FiltTraces_SW(end-length(all_RawTraces_post_SW)+1:end,:);
 
         all_denoise_pre_SW = all_denoise_SW(1:length(all_RawTraces_pre_SW),:);
         all_denoise_post_SW = all_denoise_SW(end-length(all_RawTraces_post_SW)+1:end,:);
@@ -105,9 +111,35 @@ for iSub = 4:-1:1%length(sub_list):-1:1
             'all_deconv_pre_REM', 'all_deconv_post_REM',...
             'all_denoise_pre_REM', 'all_denoise_post_REM',...
             'all_binary_pre_REM', 'all_binary_post_REM',...
+            'all_FiltTraces_pre_REM', 'all_FiltTraces_post_REM',...
             'all_RawTraces_pre_REM', 'all_RawTraces_post_REM',...
+            'all_deconv_pre_SW', 'all_deconv_post_SW',...
+            'all_denoise_pre_SW', 'all_denoise_post_SW',...
+            'all_binary_pre_SW', 'all_binary_post_SW',...
+            'all_RawTraces_pre_SW', 'all_RawTraces_post_SW',...
+            'all_FiltTraces_pre_SW', 'all_FiltTraces_post_SW',...
             'all_seg_idx', 'info')
         warning on
+
+
+        % plot some sample cells
+
+        figure((iS*100)+iS)
+        clf
+        subplot(2,1,1)
+        MS_REM_sample_figure(24, ms, all_RawTraces_pre_REM, all_RawTraces_post_REM, all_FiltTraces_pre_REM, all_FiltTraces_post_REM,...
+            all_binary_pre_REM, all_binary_post_REM, all_denoise_pre_REM, all_denoise_post_REM, ...
+            all_deconv_pre_REM, all_deconv_post_REM)
+        title([sess{end-1} '_' sess{end} '_cell: 24'])
+
+        subplot(2,1,2)
+        MS_REM_sample_figure(124, ms, all_RawTraces_pre_REM, all_RawTraces_post_REM, all_FiltTraces_pre_REM, all_FiltTraces_post_REM,...
+            all_binary_pre_REM, all_binary_post_REM, all_denoise_pre_REM, all_denoise_post_REM, ...
+            all_deconv_pre_REM, all_deconv_post_REM)
+        title([sess{end-1} '_' sess{end} '_cell: 124'])
+        saveas(gcf, [inter_dir filesep 'checks' filesep sess{end-1} '_' sess{end} '_sample.fig'])
+
+
 
         clearvars -except iS iSub ms_dir sess_list sub_list data_dir inter_dir HAT_list LT_list
         end
@@ -117,12 +149,12 @@ end
 
 
 %% test plot
-ii = 200;
+ii = 256;
 figure(1011)
 clf
 hold on
 plot(all_RawTraces_pre_REM(:,ii), 'k')
-plot(all_detrendRaw_pre_REM(:,ii), 'm')
+plot(all_FiltTraces_pre_REM(:,ii), 'm')
 
 plot(all_binary_pre_REM(:,ii)/10, 'r')
 plot(all_denoise_pre_REM(:,ii), 'b')
@@ -131,7 +163,7 @@ legend('Raw', 'Binary', 'Denoised', 'Deconvolved')
 
 
 plot((1:length(ms.RawTraces(:,ii)))+length(all_binary_pre_REM),ms.RawTraces(:,ii), 'k')
-plot((1:length(ms.RawTraces(:,ii)))+length(all_binary_pre_REM),ms.detrendRaw(:,ii), 'm')
+plot((1:length(ms.RawTraces(:,ii)))+length(all_binary_pre_REM),ms.FiltTraces(:,ii), 'm')
 
 plot((1:length(ms.RawTraces(:,ii)))+length(all_binary_pre_REM),ms.Binary(:,ii)/10, 'r')
 plot((1:length(ms.RawTraces(:,ii)))+length(all_binary_pre_REM),ms.denoise(:,ii), 'b')
@@ -140,7 +172,7 @@ plot((1:length(ms.RawTraces(:,ii)))+length(all_binary_pre_REM),ms.deconv(:,ii), 
 vec = (1:length(all_binary_post_REM(:,ii)))+length(all_binary_pre_REM)+length(ms.Binary(:,ii));
 
 plot(vec,all_RawTraces_post_REM(:,ii), 'k')
-plot(vec,all_detrendRaw_post_REM(:,ii), 'm')
+plot(vec,all_FiltTraces_post_REM(:,ii), 'm')
 
 plot(vec,all_binary_post_REM(:,ii)/10, 'r')
 plot(vec,all_denoise_post_REM(:,ii), 'b')
@@ -149,6 +181,8 @@ plot(vec,all_deconv_post_REM(:,ii), 'c')
 
 vline(length(all_binary_pre_REM))
 vline(length(all_binary_pre_REM)+length(ms.Binary(:,ii)))
+
+
 %% get the number of transients
 
 for ii = size(all_binary_pre_REM,2):-1:1

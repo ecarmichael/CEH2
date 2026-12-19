@@ -4,12 +4,12 @@
 
 %% process a session
 
-ms_dir = 'W:\Eric\TFC\JKA_HPC_05\customEntValHere\2025_04_23' ; 
-csc_dir = 'W:\Eric\TFC\JKA_Ephys\JKA_05_07_2025_04_23_TFC2'; 
+ms_dir = 'W:\Eric\TFC\JKA_HPC_05\customEntValHere\2025_04_22' ; 
+csc_dir = 'C:\Users\ecar\Williams Lab Dropbox\Williams Lab Team Folder\Eric\TFC\JKA_HPC_05\customEntValHere\JKA_05_07_2025_04_22_TFC1'; 
 % csc_dir = 'C:\Users\ecar\Williams Lab Dropbox\Williams Lab Team Folder\Eric\TFC\JKA_HPC_05\customEntValHere\JKA_05_07_2025_04_22_TFC1'; 
-HD_pre = 'W:\Eric\TFC\JKA_HPC_05\customEntValHere\2025_04_23\11_19_22\My_V4_Miniscope'; 
-HD_wake = 'W:\Eric\TFC\JKA_HPC_05\customEntValHere\2025_04_23\13_31_48\My_V4_Miniscope'; 
-HD_post = 'W:\Eric\TFC\JKA_HPC_05\customEntValHere\2025_04_23\14_18_05\My_V4_Miniscope';
+HD_pre = 'W:\Eric\TFC\JKA_HPC_05\customEntValHere\2025_04_22\10_11_58\My_V4_Miniscope'; 
+HD_wake = 'W:\Eric\TFC\JKA_HPC_05\customEntValHere\2025_04_22\12_45_28\My_V4_Miniscope'; 
+HD_post = 'W:\Eric\TFC\JKA_HPC_05\customEntValHere\2025_04_22\13_22_30\My_V4_Miniscope';
 % get the NLX
 cd(csc_dir)
 evts = MS_LoadEvents(); 
@@ -42,6 +42,11 @@ info.subject = parts{end}(1:3);
 info.session = parts{end}(end-3:end);
 info.date = parts{end};
 info.exp = parts{3}; 
+info.ms_dir = ms_dir; 
+info.csc_dir = csc_dir; 
+
+pre.t0 = ms.tvecs{1}(1); % get the time prime
+pre.time = ms.tvecs{1} - ms.tvecs{1}(1);  
 % split
 pre.t0 = ms.tvecs{1}(1); % get the time prime
 pre.time = ms.tvecs{1} - ms.tvecs{1}(1);  
@@ -49,7 +54,8 @@ pre.tvec = pre.time;
 pre.time = pre.time*1000; % convert back to ms
 pre.Binary = ms.Binary(1:ms.timestamps(1)+1,:); 
 pre.RawTraces = ms.RawTraces(1:ms.timestamps(1)+1,:); 
-pre.detrendRaw = ms.detrendRaw(1:ms.timestamps(1)+1,:); 
+% pre.detrendRaw = ms.detrendRaw(1:ms.timestamps(1)+1,:); 
+pre.FiltTraces = ms.FiltTraces(1:ms.timestamps(1)+1,:); 
 pre.deconv = ms.deconv(1:ms.timestamps(1)+1,:); 
 pre.denoise = ms.denoise(1:ms.timestamps(1)+1,:); 
 pre.HD = MS_Load_v4HD(HD_pre);
@@ -68,7 +74,7 @@ mov_csc = pre.csc;
 mov_csc.data = mov_interp'; 
 mov_csc.label = {'move'}; 
 mov_csc.cfg.hdr = mov_csc.cfg.hdr{1}; 
-[pre.hypno, ~, pre.mov] = MS_get_hypno_v4(MS_select_tsd(pre.csc, {'CSC3.ncs'}), mov_csc.data,[], 0.01); % mov_interp' > prctile(mov_interp, 70))
+[pre.hypno, ~, pre.mov] = MS_get_hypno_v4(MS_select_tsd(pre.csc, {'CSC1.ncs'}), mov_csc.data,[], 0.01); % mov_interp' > prctile(mov_interp, 70))
 
 
 vec = ms.timestamps(1):(ms.timestamps(1)+ms.timestamps(2));
@@ -77,7 +83,8 @@ wake.tvec = wake.time;
 wake.time = wake.time*1000; % convert back to ms
 wake.Binary = ms.Binary(vec,:); 
 wake.RawTraces = ms.RawTraces(vec,:); 
-wake.detrendRaw = ms.detrendRaw(vec,:); 
+% wake.detrendRaw = ms.detrendRaw(vec,:);
+wake.FiltTraces = ms.FiltTraces(vec,:); 
 wake.deconv = ms.deconv(vec,:); 
 wake.denoise = ms.denoise(vec,:); 
 wake.HD = MS_Load_v4HD(HD_wake);
@@ -99,7 +106,8 @@ post.tvec = post.time;
 post.time = post.time*1000; % convert back to ms
 post.Binary = ms.Binary(vec,:); 
 post.RawTraces = ms.RawTraces(vec,:); 
-post.detrendRaw = ms.detrendRaw(vec,:); 
+% post.detrendRaw = ms.detrendRaw(vec,:); 
+post.FiltTraces = ms.FiltTraces(vec, :); 
 post.deconv = ms.deconv(vec,:); 
 post.denoise = ms.denoise(vec,:); 
 post.HD = MS_Load_v4HD(HD_post);
@@ -118,7 +126,7 @@ mov_csc = post.csc;
 mov_csc.data = mov_interp'; 
 mov_csc.label = {'move'}; 
 mov_csc.cfg.hdr = mov_csc.cfg.hdr{1}; 
-[post.hypno, ~, post.mov] = MS_get_hypno_v4(MS_select_tsd(post.csc, {'CSC3.ncs'}), mov_csc.data,[], .010); % mov_interp' > prctile(mov_interp, 70))
+[post.hypno, ~, post.mov] = MS_get_hypno_v4(MS_select_tsd(post.csc, {'CSC1.ncs'}), mov_csc.data,[], .010); % mov_interp' > prctile(mov_interp, 70))
 
 
 
@@ -126,8 +134,10 @@ mov_csc.cfg.hdr = mov_csc.cfg.hdr{1};
 
 pre.REM.Binary = []; pre.REM.RawTraces = []; 
 pre.REM.deconv = []; pre.REM.denoise = []; 
-pre.REM.detrendRaw = []; 
+% pre.REM.detrendRaw = []; 
+pre.REM.FiltTraces = []; 
 pre.REM.tvec = []; 
+
 for ii = 1:length(pre.hypno.cfg.REM.tstart)
 
     this_s_idx = nearest_idx3(pre.hypno.cfg.REM.tstart(ii),pre.tvec); 
@@ -136,7 +146,8 @@ for ii = 1:length(pre.hypno.cfg.REM.tstart)
 
     pre.REM.Binary = [pre.REM.Binary; pre.Binary(this_s_idx:this_e_idx,:)]; 
     pre.REM.RawTraces = [pre.REM.RawTraces; pre.RawTraces(this_s_idx:this_e_idx,:)]; 
-    pre.REM.detrendRaw = [pre.REM.detrendRaw ;pre.detrendRaw(this_s_idx:this_e_idx,:)]; 
+    % pre.REM.detrendRaw = [pre.REM.detrendRaw ;pre.detrendRaw(this_s_idx:this_e_idx,:)]; 
+    pre.REM.FiltTraces = [pre.REM.FiltTraces ;pre.FiltTraces(this_s_idx:this_e_idx,:)]; 
     pre.REM.deconv = [pre.REM.deconv; pre.deconv(this_s_idx:this_e_idx,:)]; 
     pre.REM.denoise = [pre.REM.denoise; pre.denoise(this_s_idx:this_e_idx,:)]; 
     pre.REM.tvec = [pre.REM.tvec; pre.tvec(this_s_idx:this_e_idx,:)]; 
@@ -146,7 +157,8 @@ end
 % post
 post.REM.Binary = []; post.REM.RawTraces = []; 
 post.REM.deconv = []; post.REM.denoise = []; 
-post.REM.detrendRaw = []; 
+% post.REM.detrendRaw = [];  
+post.REM.FiltTraces = []; 
 post.REM.tvec = []; 
 for ii = 1:length(post.hypno.cfg.REM.tstart)
     
@@ -155,7 +167,8 @@ for ii = 1:length(post.hypno.cfg.REM.tstart)
 
     post.REM.Binary = [post.REM.Binary; post.Binary(this_s_idx:this_e_idx,:)]; 
     post.REM.RawTraces = [post.REM.RawTraces; post.RawTraces(this_s_idx:this_e_idx,:)]; 
-    post.REM.detrendRaw = [post.REM.detrendRaw ;post.detrendRaw(this_s_idx:this_e_idx,:)]; 
+    % post.REM.detrendRaw = [post.REM.detrendRaw ;post.detrendRaw(this_s_idx:this_e_idx,:)]; 
+    post.REM.FiltTraces = [post.REM.FiltTraces ;post.FiltTraces(this_s_idx:this_e_idx,:)]; 
     post.REM.deconv = [post.REM.deconv; post.deconv(this_s_idx:this_e_idx,:)]; 
     post.REM.denoise = [post.REM.denoise; post.denoise(this_s_idx:this_e_idx,:)]; 
     post.REM.tvec = [post.REM.tvec; post.tvec(this_s_idx:this_e_idx,:)]; 
@@ -165,7 +178,8 @@ end
 % SWS
 pre.SWS.Binary = []; pre.SWS.RawTraces = []; 
 pre.SWS.deconv = []; pre.SWS.denoise = []; 
-pre.SWS.detrendRaw = []; 
+% pre.SWS.detrendRaw = []; 
+pre.SWS.FiltTraces = []; 
 pre.SWS.tvec = []; 
 for ii = 1:length(pre.hypno.cfg.SWS.tstart)
 
@@ -174,7 +188,8 @@ for ii = 1:length(pre.hypno.cfg.SWS.tstart)
 
     pre.SWS.Binary = [pre.SWS.Binary; pre.Binary(this_s_idx:this_e_idx,:)]; 
     pre.SWS.RawTraces = [pre.SWS.RawTraces; pre.RawTraces(this_s_idx:this_e_idx,:)]; 
-    pre.SWS.detrendRaw = [pre.SWS.detrendRaw ;pre.detrendRaw(this_s_idx:this_e_idx,:)]; 
+    % pre.SWS.detrendRaw = [pre.SWS.detrendRaw ;pre.detrendRaw(this_s_idx:this_e_idx,:)]; 
+    pre.SWS.FiltTraces = [pre.SWS.FiltTraces ;pre.FiltTraces(this_s_idx:this_e_idx,:)]; 
     pre.SWS.deconv = [pre.SWS.deconv; pre.deconv(this_s_idx:this_e_idx,:)]; 
     pre.SWS.denoise = [pre.SWS.denoise; pre.denoise(this_s_idx:this_e_idx,:)]; 
     pre.SWS.tvec = [pre.SWS.tvec; pre.tvec(this_s_idx:this_e_idx,:)]; 
@@ -184,7 +199,7 @@ end
 % SWS post
 post.SWS.Binary = []; post.SWS.RawTraces = []; 
 post.SWS.deconv = []; post.SWS.denoise = []; 
-post.SWS.detrendRaw = []; 
+post.SWS.FiltTraces = []; 
 post.SWS.tvec = []; 
 for ii = 1:length(post.hypno.cfg.SWS.tstart)
 
@@ -194,7 +209,8 @@ for ii = 1:length(post.hypno.cfg.SWS.tstart)
 
     post.SWS.Binary = [post.SWS.Binary; post.Binary(this_s_idx:this_e_idx,:)]; 
     post.SWS.RawTraces = [post.SWS.RawTraces; post.RawTraces(this_s_idx:this_e_idx,:)]; 
-    post.SWS.detrendRaw = [post.SWS.detrendRaw ;post.detrendRaw(this_s_idx:this_e_idx,:)]; 
+    % post.SWS.detrendRaw = [post.SWS.detrendRaw ;post.detrendRaw(this_s_idx:this_e_idx,:)]; 
+    post.SWS.FiltTraces = [post.SWS.FiltTraces ;post.FiltTraces(this_s_idx:this_e_idx,:)]; 
     post.SWS.deconv = [post.SWS.deconv; post.deconv(this_s_idx:this_e_idx,:)]; 
     post.SWS.denoise = [post.SWS.denoise; post.denoise(this_s_idx:this_e_idx,:)]; 
     post.SWS.tvec = [post.SWS.tvec; post.tvec(this_s_idx:this_e_idx,:)]; 
@@ -308,7 +324,9 @@ if exist('behav', 'var')
     data.behav = behav;
 end
 %% save the intermediate files
-save([inter_dir filesep info.subject '_' info.session '.mat'], "A_out", "data")
+if ispc; inter_dir = 'C:\Users\ecar\Williams Lab Dropbox\Williams Lab Team Folder\Eric\TFC\inter'; end
+
+save([inter_dir filesep info.subject '_' info.session '.mat'], "A_out", "data", '-v7.3')
 %% quick check
 
 iB = 1
@@ -316,7 +334,7 @@ iB = 1
 m = 6; n = 4; 
 figure(1001)
 clf
-ax = []
+ax = [];
 ax(1) = subplot(m,n,[1 5]);
 imagesc(REM_pre_tvec{iB},1:size(REM_pre_data{iB},2), REM_pre_data{iB}')
 ax(2) = subplot(m,n,9);
@@ -333,6 +351,7 @@ plot(wake_tvec{iB}, A_out{iB}.P_proj)
 ylim([0 100])
 yline(W_thresh{iB})
 xlim([wake_tvec{iB}(1) wake_tvec{iB}(end)])
+linkaxes(ax2, 'x')
 
 ax3(1) = subplot(m,n,[3 7]);
 imagesc(REM_post_tvec{iB},1:size(REM_post_data{iB},2), REM_post_data{iB}')
@@ -341,6 +360,7 @@ plot(REM_post_tvec{iB}, REM_post_proj{iB})
 ylim([0 100])
 yline(REM_post_stats{iB}.R_thresh)
 xlim([REM_post_tvec{iB}(1) REM_post_tvec{iB}(end)])
+linkaxes(ax3, 'x')
 
 
 ax5(1) = subplot(m,n,[13 17]);
@@ -350,6 +370,7 @@ plot(SWS_pre_tvec{iB}, SWS_pre_proj{iB})
 ylim([0 100])
 yline(SWS_pre_stats{iB}.R_thresh)
 xlim([SWS_pre_tvec{iB}(1) SWS_pre_tvec{iB}(end)])
+linkaxes(ax5, 'x')
 
 ax4(1) = subplot(m,n,[15 19]);
 imagesc(SWS_post_tvec{iB},1:size(SWS_post_data{iB},2), SWS_post_data{iB}')
@@ -358,9 +379,7 @@ plot(SWS_post_tvec{iB}, SWS_post_proj{iB})
 ylim([0 100])
 yline(SWS_post_stats{iB}.R_thresh)
 xlim([SWS_post_tvec{iB}(1) SWS_post_tvec{iB}(end)])
-
-% set(gca, 'yscale', 'log')
-linkaxes(ax2, 'x')
+linkaxes(ax4, 'x')
 
 fprintf('Pre mean = %.2fhz\n', mean(sum(pre.REM.Binary)./(length(pre.REM.Binary)/33)))
 fprintf('wake mean = %.2fhz\n', mean(sum(wake.Binary)./(length(wake.Binary)/33)))
@@ -393,24 +412,24 @@ for iB = 1:length(A_out)
 end
 
 
-subplot(m,n,4)
+subplot(m,n,[4 8])
 
 MS_bar_w_err3(Pre_r_per_Asmbly{iB}', wake_r_per_Asmbly{iB}', Post_r_per_Asmbly{iB}', MS_linspecer(3), 1, 'anova2', 1:3, {'REM', 'wake', 'REM'});
 ylabel('Rate'); 
 
-subplot(m,n,8)
+subplot(m,n,[12 16])
 
 MS_bar_w_err3(Pre_SWS_r_per_Asmbly{iB}', wake_r_per_Asmbly{iB}', Post_SWS_r_per_Asmbly{iB}', MS_linspecer(3), 1, 'anova2', 1:3, {'SWS', 'wake', 'SWS'});
 ylabel('Rate'); 
 
 
-subplot(m,n,12)
+subplot(m,n,20)
 
 MS_bar_w_err(Pre_SWS_r_per_Asmbly{iB}', Pre_r_per_Asmbly{iB}', MS_linspecer(2), 1, 'ttest2', 1:2);
 ylabel('Rate'); 
 set(gca, 'Xticklabel', {'SWS-Pre', 'REM-Pre'}, 'XTickLabelRotation', 45)
 
-subplot(m,n,16)
+subplot(m,n,24)
 
 MS_bar_w_err(Post_SWS_r_per_Asmbly{iB}', Post_r_per_Asmbly{iB}', MS_linspecer(2), 1, 'ttest2', 1:2);
 ylabel('Rate'); 

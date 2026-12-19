@@ -48,7 +48,7 @@ cd(c_d)
 move_thresh  = 9;
 bin_size = .5;
 
-inter_dir = strrep([main_dir 'Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\PC9'], '\', filesep);
+inter_dir = strrep([main_dir 'Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Dec_2026'], '\', filesep);
 fig_dir = [inter_dir filesep 'checks'];
 
 % colors
@@ -72,7 +72,7 @@ f_list = dir('*data*');
 
 A_out = []; P_out = [];
 session = []; novel_idx = []; anx_idx = []; HS_idx = [];
-method = 'grosmark';
+method = 'binary';
 
 for ii = 1:length(f_list)
     session{ii} = f_list(ii).name;
@@ -133,7 +133,7 @@ H1_idx = novel_idx & anx_idx & ~HS_idx;
 H5_idx = ~novel_idx & anx_idx & ~HS_idx;
 
 A_all = A_out;
-A_out = A_out(1:11);
+% A_out = A_out(1:11);
 % % if ~isempty(A_out)
 %     save(['C:\Users\ecar\Williams Lab Dropbox\Eric Carmichael\Comp_Can_inter\Assembly\inter\A_out_' method '.mat'], 'B_out')
 % % end

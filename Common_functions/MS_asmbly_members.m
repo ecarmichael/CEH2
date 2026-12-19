@@ -5,7 +5,7 @@ if nargin < 2
     method = 'SD'; 
 end
 asmbly_out = asmbly_in;
-asmbly_out.P_cells = P_cells;
+asmbly_out.P_cells = asmbly_in.P_cells;
 asmbly_out.P_cells_id = P_cells_id;
 
 fprintf('Finding members using: <strong>%s</strong>\n', method)
