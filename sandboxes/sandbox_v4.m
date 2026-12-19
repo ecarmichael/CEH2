@@ -289,14 +289,14 @@ cfg_ReAct.thresh = 99;
     A_out{iB}.P_proj = P_proj{iB}; 
     A_out{iB}.P_pos = P_pos{iB}; 
 
-    A_out{iB}.REM_pre_data = REM_pre_data;
-    A_out{iB}.REM_pre_tvec = REM_pre_tvec; 
+    A_out{iB}.REM_pre_data = REM_pre_data{iB};
+    A_out{iB}.REM_pre_tvec = REM_pre_tvec{iB}; 
     A_out{iB}.REM_pre_proj = REM_pre_proj{iB}; 
     A_out{iB}.REM_pre_stats = REM_pre_stats{iB}; 
     A_out{iB}.REM_pre_shuff = REM_pre_shuff{iB}; 
 
-    A_out{iB}.REM_post_data = REM_post_data;
-    A_out{iB}.REM_post_tvec = REM_post_tvec; 
+    A_out{iB}.REM_post_data = REM_post_data{iB};
+    A_out{iB}.REM_post_tvec = REM_post_tvec{iB}; 
     A_out{iB}.REM_post_proj = REM_post_proj{iB}; 
     A_out{iB}.REM_post_stats = REM_post_stats{iB}; 
     A_out{iB}.REM_post_shuff = REM_post_shuff{iB}; 
@@ -434,3 +434,102 @@ subplot(m,n,24)
 MS_bar_w_err(Post_SWS_r_per_Asmbly{iB}', Post_r_per_Asmbly{iB}', MS_linspecer(2), 1, 'ttest2', 1:2);
 ylabel('Rate'); 
 set(gca, 'Xticklabel', {'SWS-Post', 'REM-Post'}, 'XTickLabelRotation', 45)
+
+
+%% get the mean activity around the tones/shocks
+
+
+
+
+%% correlation plots?
+
+
+R = corr(A_out{1}.wake_data);                          % or corrcoef(X)
+[~, idx] = sort(mean(R, 1, 'omitmissing'), 'descend'); % use abs(R) if you care about magnitude
+R_sorted = R(idx, idx);
+R_sorted(logical(eye(size(R_sorted)))) = NaN;
+
+wake_r = R_sorted; 
+
+R = corr(A_out{1}.REM_pre_data{1});                          % or corrcoef(X)
+R_sorted = R(idx, idx);
+R_sorted(logical(eye(size(R_sorted)))) = NaN;
+
+pre_r = R_sorted; 
+
+
+R = corr(A_out{1}.REM_post_data{1});                          % or corrcoef(X)
+R_sorted = R(idx, idx);
+R_sorted(logical(eye(size(R_sorted)))) = NaN;
+
+post_r= R_sorted; 
+
+R = corr(A_out{1}.SWS_pre_data{1});                          % or corrcoef(X)
+R_sorted = R(idx, idx);
+R_sorted(logical(eye(size(R_sorted)))) = NaN;
+
+pre_sws_r = R_sorted; 
+
+
+R = corr(A_out{1}.SWS_post_data{1});                          % or corrcoef(X)
+R_sorted = R(idx, idx);
+R_sorted(logical(eye(size(R_sorted)))) = NaN;
+
+post_sws_r= R_sorted; 
+
+% wake vs pre and post REM
+mask = triu(true(size(wake_r)), 1);
+
+[p_r_w_rho, p_r_w_pval] = corr(pre_r(mask), wake_r(mask), 'Type','Spearman', 'Rows', 'complete'); 
+fprintf('pre-wake Spearman r: %.4f, p-value: %.4e\n', p_r_w_rho, p_r_w_pval);
+
+[post_r_w_rho, post_r_w_pval] = corr(post_r(mask), wake_r(mask), 'Type','Spearman', 'Rows', 'complete'); 
+fprintf('wake - post, Spearman r: %.4f, p-value: %.4e\n', post_r_w_rho, post_r_w_pval);
+
+[pre_r_post_rho, pre_r_post_pval] = corr(pre_r(mask), post_r(mask), 'Type','Spearman', 'Rows', 'complete'); 
+fprintf('pre - post, Spearman r: %.4f, p-value: %.4e\n', pre_r_post_rho, post_r_w_pval);
+
+
+
+[pre_s_w_rho, pre_s_w_pval] = corr(pre_sws_r(mask), wake_r(mask), 'Type','Spearman', 'Rows', 'complete'); 
+fprintf('pre SWS wake, Spearman r: %.4f, p-value: %.4e\n', post_r_w_rho, post_r_w_pval);
+
+[post_s_w_rho, post_s_w_pval] = corr(post_sws_r(mask), wake_r(mask), 'Type','Spearman', 'Rows', 'complete'); 
+fprintf('wake - post SWS, Spearman r: %.4f, p-value: %.4e\n', post_s_w_rho, post_s_w_pval);
+
+
+[pre_s_post_rho, pre_s_post_pval] = corr(pre_sws_r(mask), post_sws_r(mask), 'Type','Spearman', 'Rows', 'complete'); 
+fprintf('pre SWS - post SWS, Spearman r: %.4f, p-value: %.4e\n', pre_s_post_rho, post_s_w_pval);
+
+
+figure(1002); 
+clf
+subplot(2,3,1)
+imagesc(pre_r)
+clim([0 1])
+axis square
+xlabel('REM pre')
+
+subplot(2,3,2)
+imagesc(wake_r)
+clim([0  1])
+axis square
+xlabel('Wake')
+
+subplot(2,3,3)
+imagesc(post_r)
+clim([0 1])
+axis square
+xlabel('REM post')
+
+subplot(2,3,4)
+imagesc(pre_sws_r)
+clim([0  1])
+axis square
+xlabel('SWS pre')
+
+subplot(2,3,6)
+imagesc(post_sws_r)
+clim([0 1])
+axis square
+xlabel('SWS post')
